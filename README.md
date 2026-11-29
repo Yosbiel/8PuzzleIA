@@ -182,22 +182,6 @@ El proyecto incluye pruebas destinadas a verificar el comportamiento de los algo
 
 Estas pruebas permiten comprobar el funcionamiento de componentes fundamentales y detectar errores durante el desarrollo.
 
-## Repositorio y control de versiones
-
-La rama principal de desarrollo es `main`.
-
-Para guardar y enviar cambios al repositorio remoto:
-
-```bash
-git add -A
-git commit -m "Descripción de los cambios"
-git push origin main
-```
-
-Repositorio: [GitHub - 8PuzzleIA](https://github.com/Yosbiel/8PuzzleIA)
-
----
-
 ## Datos y documentación académica
 
 El repositorio reúne los materiales relacionados con el desarrollo y evaluación del proyecto:

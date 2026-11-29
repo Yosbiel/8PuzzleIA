@@ -4,7 +4,7 @@ set -e
 # Actualiza solo la interfaz visual del proyecto 8-Puzzle IA.
 # No modifica los algoritmos Python ni los archivos experimentales.
 
-BASE="$(cd "$(dirname "$0")" && pwd)"
+BASE="$(cd "$(dirname "$0")/.." && pwd)"
 mkdir -p "$BASE/templates" "$BASE/static"
 
 cat > "$BASE/templates/index.html" <<'HTML'
@@ -529,4 +529,4 @@ JS
 
 echo "Interfaz actualizada correctamente."
 echo "No se modificaron los algoritmos Python ni los resultados experimentales."
-echo "Ejecuta: bash verificar.sh"
+echo "Ejecuta: bash scripts/verificar.sh"

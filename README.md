@@ -120,11 +120,11 @@ pip install -r requirements.txt
 
 | Comando | Función |
 |---|---|
-| `bash verificar.sh` | Verifica sintaxis y pruebas. |
+| `bash scripts/verificar.sh` | Verifica sintaxis y pruebas. |
 | `python backend/experimentos.py generar` | Genera las instancias experimentales. |
-| `bash ejecutar_experimentos.sh` | Ejecuta los experimentos. |
-| `bash analizar.sh` | Realiza el análisis de resultados. |
-| `bash iniciar.sh` | Inicia la aplicación web. |
+| `bash scripts/ejecutar_experimentos.sh` | Ejecuta los experimentos. |
+| `bash scripts/analizar.sh` | Realiza el análisis de resultados. |
+| `bash scripts/iniciar.sh` | Inicia la aplicación web. |
 
 La aplicación se abre localmente en:
 

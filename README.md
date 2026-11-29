@@ -26,7 +26,7 @@ El proyecto integra una aplicación web interactiva, herramientas de experimenta
 
 ## Objetivos
 
-- Implementar los algoritmos A* e IDA*.
+- Implementar los algoritmos A\* e IDA\*.
 - Evaluar diferentes heurísticas aplicadas al 8-Puzzle.
 - Comparar el rendimiento de los algoritmos.
 - Analizar el tiempo de ejecución y los nodos expandidos.

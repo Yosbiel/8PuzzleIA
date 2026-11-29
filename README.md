@@ -1,0 +1,201 @@
+<div align="center">
+
+# 8PuzzleIA
+
+### Estudio experimental de algoritmos de búsqueda informada
+
+**Comparación de A* e IDA* mediante diferentes heurísticas en el problema del 8-Puzzle.**
+
+---
+
+Proyecto académico de Inteligencia Artificial
+
+**Yosbiel Alejandro Díaz Cala**
+
+</div>
+
+---
+
+## Descripción
+
+8PuzzleIA es un proyecto académico orientado al estudio, implementación y evaluación experimental de algoritmos de búsqueda informada aplicados al problema clásico del 8-Puzzle.
+
+El sistema permite resolver configuraciones del tablero mediante los algoritmos **A\*** e **IDA\***, utilizando distintas heurísticas, visualizar las soluciones y analizar los resultados obtenidos.
+
+El proyecto integra una aplicación web interactiva, herramientas de experimentación, análisis estadístico, pruebas automatizadas y documentación académica.
+
+## Objetivos
+
+- Implementar los algoritmos A* e IDA*.
+- Evaluar diferentes heurísticas aplicadas al 8-Puzzle.
+- Comparar el rendimiento de los algoritmos.
+- Analizar el tiempo de ejecución y los nodos expandidos.
+- Visualizar las soluciones mediante una interfaz web.
+- Realizar experimentos reproducibles.
+
+## Algoritmos implementados
+
+| Algoritmo | Descripción |
+|---|---|
+| A* | Búsqueda informada que combina el coste acumulado y la estimación heurística. |
+| IDA* | Búsqueda mediante profundización iterativa basada en umbrales de la función de evaluación. |
+
+### Heurísticas
+
+- **Distancia Manhattan:** suma de las distancias Manhattan de cada ficha respecto a su posición objetivo.
+- **Fichas mal colocadas:** número de fichas que no se encuentran en su posición objetivo, excluyendo el espacio vacío.
+
+## Diseño experimental
+
+El proyecto contempla un conjunto de 15 instancias distribuidas en cinco niveles de mezcla:
+
+| Movimientos de mezcla | Instancias |
+|---|---:|
+| 5 | 3 |
+| 10 | 3 |
+| 15 | 3 |
+| 20 | 3 |
+| 25 | 3 |
+| **Total** | **15** |
+
+Cada instancia se evalúa mediante las cuatro combinaciones de algoritmos y heurísticas:
+
+- A* + Manhattan.
+- A* + fichas mal colocadas.
+- IDA* + Manhattan.
+- IDA* + fichas mal colocadas.
+
+Esto representa un total de **60 ejecuciones experimentales**.
+
+### Métricas de evaluación
+
+- Tiempo de ejecución.
+- Nodos expandidos.
+- Longitud de la solución.
+
+> La longitud de mezcla representa los movimientos aleatorios aplicados desde el estado objetivo y no necesariamente la distancia óptima del estado generado.
+
+## Aplicación web
+
+La aplicación utiliza una arquitectura basada en:
+
+| Tecnología | Función |
+|---|---|
+| Python | Implementación de algoritmos y lógica del backend. |
+| Flask | Servidor web y comunicación con la aplicación. |
+| HTML | Estructura de la interfaz. |
+| CSS | Diseño visual. |
+| JavaScript | Interactividad y comunicación con el backend. |
+
+La aplicación permite interactuar con el tablero y utilizar los algoritmos implementados para obtener y visualizar soluciones.
+
+## Organización del proyecto
+
+| Directorio | Contenido |
+|---|---|
+| `1_Informe/` | Informe académico en PDF y DOCX. |
+| `2_Resultados/` | Instancias, resultados experimentales y resúmenes en CSV. |
+| `3_Scripts_y_Documentacion/` | Scripts de ejecución, verificación, análisis y documentación. |
+| `4_Codigo_Fuente/` | Código de la aplicación, algoritmos, interfaz y pruebas. |
+| `5_Respaldo/` | Material de respaldo del proyecto. |
+| `6_Presentacion/` | Presentación académica. |
+| `7_Propuesta/` | Documento de propuesta del proyecto. |
+| `backend/` | Backend y lógica de la aplicación. |
+| `static/` | Recursos CSS y JavaScript. |
+| `templates/` | Plantillas HTML. |
+| `tests/` | Pruebas automatizadas. |
+| `resultados/` | Resultados generados durante las ejecuciones locales. |
+
+## Ejecución en Android mediante Termux
+
+Se requiere Python 3.10 o superior y Flask.
+
+Instalación de dependencias:
+
+```bash
+pip install -r requirements.txt
+```
+
+### Comandos disponibles
+
+| Comando | Función |
+|---|---|
+| `bash verificar.sh` | Verifica sintaxis y pruebas. |
+| `python backend/experimentos.py generar` | Genera las instancias experimentales. |
+| `bash ejecutar_experimentos.sh` | Ejecuta los experimentos. |
+| `bash analizar.sh` | Realiza el análisis de resultados. |
+| `bash iniciar.sh` | Inicia la aplicación web. |
+
+La aplicación se abre localmente en:
+
+`http://127.0.0.1:5000`
+
+## Ejecución en Windows
+
+El proyecto dispone de un proceso de compilación automatizado para generar un ejecutable independiente de Windows mediante GitHub Actions y PyInstaller.
+
+> La versión compilada permite ejecutar la aplicación sin instalar Python ni Flask en el equipo donde se utiliza el ejecutable.
+
+### Ejecutar la aplicación
+
+1. Accede al repositorio en GitHub.
+2. Abre la sección **Actions**.
+3. Selecciona el workflow de compilación para Windows.
+4. Ejecuta el workflow si no existe una compilación reciente.
+5. Descarga el artefacto generado.
+6. Extrae el contenido del archivo ZIP.
+7. Ejecuta `8PuzzleIA.exe`.
+
+El navegador se abrirá automáticamente y la aplicación estará disponible en:
+
+`http://127.0.0.1:5000`
+
+### Compilación automatizada
+
+El proceso de GitHub Actions realiza las siguientes tareas:
+
+1. Obtiene el código del repositorio.
+2. Prepara el entorno de Python en Windows.
+3. Instala las dependencias de compilación.
+4. Ejecuta PyInstaller.
+5. Genera el ejecutable.
+6. Publica el artefacto descargable.
+
+La compilación también puede iniciarse automáticamente al realizar cambios en las ramas configuradas en el workflow.
+
+[Acceder a GitHub Actions](https://github.com/Yosbiel/8PuzzleIA/actions)
+
+> Los artefactos de GitHub Actions tienen un periodo de almacenamiento limitado. Para conservar una compilación de manera permanente, se recomienda publicar una GitHub Release.
+
+## Pruebas automatizadas
+
+El proyecto incluye pruebas destinadas a verificar el comportamiento de los algoritmos y las heurísticas implementadas.
+
+Estas pruebas permiten comprobar el funcionamiento de componentes fundamentales y detectar errores durante el desarrollo.
+
+## Datos y documentación académica
+
+El repositorio reúne los materiales relacionados con el desarrollo y evaluación del proyecto:
+
+- Informe académico.
+- Propuesta inicial.
+- Presentación.
+- Instancias experimentales.
+- Resultados obtenidos.
+- Scripts de automatización.
+- Código fuente.
+- Pruebas automatizadas.
+
+---
+
+<div align="center">
+
+### Proyecto académico de Inteligencia Artificial
+
+**8PuzzleIA**
+
+Yosbiel Alejandro Díaz Cala
+
+2026–2027
+
+</div>

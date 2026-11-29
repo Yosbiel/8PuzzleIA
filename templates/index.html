@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Visual 8-Puzzle — A* e IDA*</title>
+
+  <script>
+    // Etapa 1: Estado inicial y constantes del 8-puzzle
+    const META = [1, 2, 3, 4, 5, 6, 7, 8, 0];
+    const DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+    let steps = [
+      [1, 2, 3, 4, 0, 6, 7, 5, 8],
+      [1, 2, 3, 4, 5, 6, 7, 0, 8],
+      [...META]
+    ];
+    let idx = 0;
+    let shuffleTimer = null;
+    let solvingBusy = false;
+    const solverCache = new Map();
+
+    // Etapa 2: Validacion de tableros, movimientos y datos JSON
+    function isSolvable(board) {
+      const tiles = board.filter((x) => x !== 0);
+      let inv = 0;
+      for (let i = 0; i < tiles.length; i++) {
+        for (let j = i + 1; j < tiles.length; j++) {
+          if (tiles[i] > tiles[j]) inv++;
+        }
+      }
+      return inv % 2 === 0;
+    }
+
+    function isValidBoard(board) {
+      if (!Array.isArray(board) || board.length !== 9) return false;
+      const seen = new Set();
+      for (const val of board) {
+        if (!Number.isInteger(val) || val < 0 || val > 8 || seen.has(val)) {
+          return false;
+        }
+        seen.add(val);
+      }
+      return isSolvable(board);
+    }
+
+    function isValidMove(prevBoard, nextBoard) {
+      const pZero = prevBoard.indexOf(0);
+      const nZero = nextBoard.indexOf(0);
+      if (pZero === -1 || nZero === -1 || pZero === nZero) return false;
+
+      const pr = (pZero / 3) | 0, pc = pZero % 3;
+      const nr = (nZero / 3) | 0, nc = nZero % 3;
+      if (Math.abs(pr - nr) + Math.abs(pc - nc) !== 1) return false;
+
+      if (prevBoard[nZero] !== nextBoard[pZero]) return false;
+      for (let i = 0; i < 9; i++) {
+        if (i !== pZero && i !== nZero && prevBoard[i] !== nextBoard[i]) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function validateSolutionData(data) {
+      if (!Array.isArray(data) || data.length === 0) {
+        return "El JSON debe contener al menos un tablero.";
+      }
+
+      for (let i = 0; i < data.length; i++) {
+        if (!isValidBoard(data[i])) {
+          return `Tablero inválido o no resoluble en el paso ${i + 1}.`;
+        }
+        if (i > 0 && !isValidMove(data[i - 1], data[i])) {
+          return `Movimiento ilegal entre el paso ${i} y el paso ${i + 1}.`;
+        }
+      }
+      return null;
+    }
+  </script>
+  <script>
+    // Etapa 3: Combinaciones predefinidas por dificultad
+    const DIFFICULTY_PRESETS = [
+      {
+        level: "Fácil",
+        tier: "easy",
+        hint: "~3–6 mov.",
+        items: [
+          { name: "Calentamiento", board: [1, 2, 3, 4, 5, 6, 0, 7, 8] },
+          { name: "Pasillo libre", board: [1, 2, 3, 4, 0, 6, 7, 5, 8] }
+        ]
+      },
+      {
+        level: "Media",
+        tier: "medium",
+        hint: "~10–15 mov.",
+        items: [
+          { name: "Cruce central", board: [1, 2, 0, 4, 5, 3, 7, 8, 6] },
+          { name: "Esquina desplazada", board: [1, 2, 3, 4, 6, 0, 7, 5, 8] }
+        ]
+      },
+      {
+        level: "Difícil",
+        tier: "hard",
+        hint: "~18–23 mov.",
+        items: [
+          { name: "Remolino interior", board: [5, 1, 3, 4, 0, 2, 7, 8, 6] },
+          { name: "Bloqueo cruzado", board: [4, 1, 2, 7, 6, 3, 0, 5, 8] }
+        ]
+      },
+      {
+        level: "Extrema",
+        tier: "extreme",
+        hint: "~25–31 mov.",
+        items: [
+          { name: "Laberinto de 26", board: [8, 6, 7, 2, 5, 4, 3, 0, 1] },
+          { name: "Reto de profundidad", board: [6, 4, 7, 8, 5, 0, 3, 2, 1] }
+        ]
+      }
+    ];
+
+    let activePresetKey = null;
+
+    // Etapa 4: Generacion aleatoria, vecinos y deteccion de movimiento
+    function randomSolvableBoard() {
+      const b = [...META];
+      do {
+        for (let i = b.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [b[i], b[j]] = [b[j], b[i]];
+        }
+      } while (!isSolvable(b) || b.every((v, i) => v === META[i]));
+      return b;
+    }
+
+    function getNeighbors(board) {
+      const zero = board.indexOf(0);
+      const r = zero / 3 | 0;
+      const c = zero % 3;
+      const res = [];
+
+      for (const [dr, dc] of DIRS) {
+        const nr = r + dr;
+        const nc = c + dc;
+        if (nr >= 0 && nr < 3 && nc >= 0 && nc < 3) {
+          const next = [...board];
+          const ni = nr * 3 + nc;
+          [next[zero], next[ni]] = [next[ni], next[zero]];
+          res.push(next);
+        }
+      }
+      return res;
+    }
+
+    function detectMoveDetails(prevBoard, nextBoard) {
+      if (!prevBoard || !nextBoard) return null;
+      let movedTile = null;
+      let prevPos = -1;
+      let nextPos = -1;
+
+      for (let i = 0; i < 9; i++) {
+        if (prevBoard[i] !== nextBoard[i] && nextBoard[i] !== 0) {
+          movedTile = nextBoard[i];
+          nextPos = i;
+          prevPos = prevBoard.indexOf(movedTile);
+          break;
+        }
+      }
+
+      if (movedTile === null || prevPos === -1 || nextPos === -1) return null;
+
+      const pr = (prevPos / 3) | 0, pc = prevPos % 3;
+      const nr = (nextPos / 3) | 0, nc = nextPos % 3;
+      const dr = nr - pr;
+      const dc = nc - pc;
+
+      let dirLabel = "";
+      if (dr === -1) dirLabel = "↑";
+      else if (dr === 1) dirLabel = "↓";
+      else if (dc === -1) dirLabel = "←";
+      else if (dc === 1) dirLabel = "→";
+
+      return { movedTile, prevPos, nextPos, dr, dc, dirLabel };
+    }
+  </script>
+  <script>
+    // Etapa 5: Heuristica Manhattan y reconstruccion de ruta
+    function manhattan(board) {
+      let dist = 0;
+      for (let i = 0; i < 9; i++) {
+        const val = board[i];
+        if (val !== 0) {
+          const target = val - 1;
+          dist += Math.abs((i / 3 | 0) - (target / 3 | 0)) + Math.abs((i % 3) - (target % 3));
+        }
+      }
+      return dist;
+    }
+
+    function reconstructPath(node) {
+      const out = [];
+      let cur = node;
+      while (cur) {
+        out.push(cur.board);
+        cur = cur.parent;
+      }
+      return out.reverse();
+    }
+
+    function insertSortedNode(list, node) {
+      let lo = 0;
+      let hi = list.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        const m = list[mid];
+        if (m.f < node.f || (m.f === node.f && m.h <= node.h)) {
+          lo = mid + 1;
+        } else {
+          hi = mid;
+        }
+      }
+      list.splice(lo, 0, node);
+    }
+
+    // Etapa 6: Algoritmo de busqueda A*
+    function solveAStar(start) {
+      const startKey = start.join(",");
+      const cacheKey = `A*:${startKey}`;
+      if (solverCache.has(cacheKey)) return solverCache.get(cacheKey);
+
+      const goalKey = META.join(",");
+      if (startKey === goalKey) {
+        const res = { path: [start], expanded: 0 };
+        solverCache.set(cacheKey, res);
+        return res;
+      }
+
+      const h0 = manhattan(start);
+      const open = [{ board: start, g: 0, h: h0, f: h0, parent: null }];
+      const bestG = new Map([[startKey, 0]]);
+      let expanded = 0;
+
+      while (open.length > 0 && expanded < 35000) {
+        const cur = open.shift();
+        expanded++;
+
+        if (cur.board.join(",") === goalKey) {
+          const res = { path: reconstructPath(cur), expanded };
+          solverCache.set(cacheKey, res);
+          return res;
+        }
+
+        for (const next of getNeighbors(cur.board)) {
+          const key = next.join(",");
+          const ng = cur.g + 1;
+          if (!bestG.has(key) || ng < bestG.get(key)) {
+            bestG.set(key, ng);
+            const nh = manhattan(next);
+            insertSortedNode(open, { board: next, g: ng, h: nh, f: ng + nh, parent: cur });
+          }
+        }
+      }
+      return null;
+    }
+
+    // Etapa 7: Algoritmo de busqueda IDA*
+    function solveIDAStar(start) {
+      const startKey = start.join(",");
+      const cacheKey = `IDA*:${startKey}`;
+      if (solverCache.has(cacheKey)) return solverCache.get(cacheKey);
+
+      const goalKey = META.join(",");
+      if (startKey === goalKey) {
+        const res = { path: [start], expanded: 0 };
+        solverCache.set(cacheKey, res);
+        return res;
+      }
+
+      let threshold = manhattan(start);
+      let expanded = 0;
+      const maxExpanded = 85000;
+
+      function search(path, g, bound, visited) {
+        const cur = path[path.length - 1];
+        const f = g + manhattan(cur);
+        if (f > bound) return f;
+        if (cur.join(",") === goalKey) return "FOUND";
+        if (expanded >= maxExpanded) return Infinity;
+
+        expanded++;
+        let minExceeded = Infinity;
+        const ordered = getNeighbors(cur).sort((a, b) => manhattan(a) - manhattan(b));
+
+        for (const next of ordered) {
+          const key = next.join(",");
+          if (visited.has(key)) continue;
+
+          visited.add(key);
+          path.push(next);
+
+          const res = search(path, g + 1, bound, visited);
+          if (res === "FOUND") return "FOUND";
+          if (typeof res === "number" && res < minExceeded) minExceeded = res;
+
+          path.pop();
+          visited.delete(key);
+        }
+        return minExceeded;
+      }
+
+      const path = [start];
+      const visited = new Set([startKey]);
+
+      while (threshold < Infinity && expanded < maxExpanded) {
+        const nextBound = search(path, 0, threshold, visited);
+        if (nextBound === "FOUND") {
+          const res = { path: path.map((b) => [...b]), expanded };
+          solverCache.set(cacheKey, res);
+          return res;
+        }
+        threshold = nextBound;
+      }
+      return null;
+    }
+  </script>
+</head>
+<body>
+  <!-- Etapa 8: Aviso emergente toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <div class="toast-face-box">
+      <svg class="toast-face face-happy" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2.4" />
+        <circle class="eye-left" cx="11.5" cy="13" r="1.8" fill="currentColor" />
+        <circle class="eye-right" cx="20.5" cy="13" r="1.8" fill="currentColor" />
+        <path class="mouth-happy" d="M 10.5 18.5 Q 16 23.5 21.5 18.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+      </svg>
+      <svg class="toast-face face-sad" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2.4" />
+        <circle class="eye-left" cx="11.5" cy="13.5" r="1.8" fill="currentColor" />
+        <circle class="eye-right" cx="20.5" cy="13.5" r="1.8" fill="currentColor" />
+        <path class="mouth-sad" d="M 10.5 22 Q 16 17 21.5 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+      </svg>
+    </div>
+    <div id="toastMsg" class="toast-msg"></div>
+  </div>
+
+  <!-- Etapa 9: Botones flotantes y panel lateral de combinaciones -->
+  <button id="drawerBtn" class="drawer-btn anim-enter" title="Combinaciones por dificultad" aria-label="Abrir combinaciones por dificultad">☰</button>
+  <button id="infoBtn" class="info-btn anim-enter" title="Información de algoritmos" aria-label="Información de algoritmos">i</button>
+
+  <aside id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true">
+    <nav id="drawerPanel" class="drawer-panel" aria-label="Niveles de dificultad">
+      <div class="drawer-header">
+        <div>
+          <div class="drawer-title">Niveles y combinaciones</div>
+          <div class="drawer-subtitle">Selecciona un tablero inicial</div>
+        </div>
+        <button id="closeDrawerBtn" type="button" class="drawer-close" aria-label="Cerrar panel">×</button>
+      </div>
+      <div id="drawerList" class="drawer-list"></div>
+    </nav>
+  </aside>
+
+  <!-- Etapa 10: Cabecera, tablero, barra de progreso y botones de control -->
+  <header class="header anim-enter">
+    <h2>8-Puzzle — Demo A* e IDA*</h2>
+    <div id="status" class="meta">Listo para mezclar o resolver</div>
+  </header>
+
+  <main class="main-stage">
+    <div id="grid" class="grid" aria-label="Tablero de 8-puzzle"></div>
+
+    <div class="progress-wrap anim-enter" aria-label="Progreso de pasos">
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+      <span id="progressPct" class="progress-pct">0%</span>
+    </div>
+
+    <div class="controls-primary anim-enter">
+      <button id="shuffleBtn" class="secondary">Mezclar</button>
+      <button id="solveAStarBtn">Resolver con A*</button>
+      <button id="solveIdaBtn" class="ida">Resolver con IDA*</button>
+    </div>
+
+    <div class="controls-playback anim-enter">
+      <button id="prevBtn" class="secondary">Anterior</button>
+      <span id="stepInfo">Paso 1 / 1</span>
+      <button id="nextBtn" class="secondary">Siguiente</button>
+      <button id="playBtn" class="secondary">Reproducir</button>
+    </div>
+
+    <div class="controls-secondary anim-enter">
+      <label class="file-btn">
+        Cargar solucion.json
+        <input id="jsonInput" type="file" accept=".json,application/json" />
+      </label>
+    </div>
+  </main>
+
+  <!-- Etapa 11: Modal explicativo y pie de pagina -->
+  <div id="infoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <h3 id="modalTitle">¿Cómo funcionan A* e IDA*?</h3>
+      <p>
+        Ambos utilizan la <strong>distancia Manhattan</strong> y la función <strong>f(n) = g(n) + h(n)</strong>, donde <em>g(n)</em> es el costo acumulado en pasos y <em>h(n)</em> estima lo que resta hasta la meta.
+      </p>
+      <p>
+        <strong>A*:</strong> selecciona en cada paso el nodo con menor <em>f(n)</em> y registra estados visitados para evitar caminos peores; es rápido en tiempo, pero consume más memoria.
+      </p>
+      <p>
+        <strong>IDA*:</strong> realiza búsqueda en profundidad acotada por un umbral de <em>f(n)</em> que aumenta en cada iteración; usa muy poca memoria, aunque puede reevaluar nodos entre pasadas.
+      </p>
+      <div class="modal-footer">
+        <button id="closeModalBtn" class="secondary">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer anim-enter">
+    <div>Yosbiel Alejandro Díaz Cala</div>
+    <div>Ingeniería Informática · 3.er año · Inteligencia Artificial</div>
+  </footer>
+  <script>
+    // Etapa 12: Mensajes toast, reproduccion y animacion de mezcla
+    let timer = null;
+    let toastTimer = null;
+    let toastHideTimer = null;
+    let dom = {};
+
+    function pulseText(el, msg) {
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("anim-text");
+      void el.offsetWidth;
+      el.classList.add("anim-text");
+    }
+
+    function showToast(type, message) {
+      if (!dom.toast || !dom.toastMsg) return;
+
+      clearTimeout(toastTimer);
+      clearTimeout(toastHideTimer);
+
+      dom.toast.classList.remove("show", "hide", "success", "error");
+      dom.toast.classList.add(type === "error" ? "error" : "success");
+      dom.toastMsg.textContent = message;
+
+      void dom.toast.offsetWidth;
+      dom.toast.classList.add("show");
+
+      toastTimer = setTimeout(() => {
+        dom.toast.classList.remove("show");
+        dom.toast.classList.add("hide");
+        toastHideTimer = setTimeout(() => {
+          dom.toast.classList.remove("hide", "success", "error");
+        }, 420);
+      }, 4400);
+    }
+
+    function stopPlay() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      if (dom.playBtn) {
+        dom.playBtn.textContent = "Reproducir";
+        dom.playBtn.classList.remove("playing");
+      }
+    }
+
+    function shuffleBoard() {
+      stopPlay();
+      if (shuffleTimer) {
+        clearTimeout(shuffleTimer);
+        shuffleTimer = null;
+      }
+
+      const finalBoard = randomSolvableBoard();
+      const midBoard = randomSolvableBoard();
+
+      steps = [midBoard];
+      idx = 0;
+      dom.grid.classList.add("shuffling");
+      pulseText(dom.status, "Mezclando fichas...");
+      renderBoard({ animateBoard: false, shuffleEffect: false });
+
+      const tiles = dom.grid.querySelectorAll(".tile:not(.empty)");
+      tiles.forEach((tile, i) => {
+        tile.classList.remove("anim-tile", "slide-dir", "tile-turn");
+        void tile.offsetWidth;
+        tile.style.animationDelay = `${i * 35}ms`;
+        tile.classList.add("tile-turn");
+      });
+
+      shuffleTimer = setTimeout(() => {
+        steps = [finalBoard];
+        idx = 0;
+        renderBoard({ animateBoard: false, shuffleEffect: false });
+
+        const finalTiles = dom.grid.querySelectorAll(".tile:not(.empty)");
+        finalTiles.forEach((tile, i) => {
+          tile.classList.remove("anim-tile", "slide-dir", "tile-turn");
+          void tile.offsetWidth;
+          tile.style.animationDelay = `${i * 28}ms`;
+          tile.classList.add("tile-turn");
+        });
+
+        shuffleTimer = setTimeout(() => {
+          shuffleTimer = null;
+          dom.grid.classList.remove("shuffling");
+          dom.grid.querySelectorAll(".tile").forEach((t) => {
+            t.style.animationDelay = "";
+            t.classList.remove("tile-turn");
+          });
+          pulseText(dom.status, "Tablero mezclado. Elige Resolver con A* o Resolver con IDA*.");
+          showToast("success", "Tablero mezclado");
+        }, 820);
+      }, 420);
+    }
+
+    // Etapa 13: Dibujo de fichas, barra de progreso y ejecucion de buscadores
+    function triggerTripleGreenBlink() {
+      if (!dom.grid) return;
+      const tiles = dom.grid.querySelectorAll(".tile:not(.empty)");
+      tiles.forEach((tile) => {
+        tile.classList.remove("moved", "slide-dir", "settled-green", "done-blink");
+        void tile.offsetWidth;
+        tile.classList.add("done-blink");
+      });
+      setTimeout(() => {
+        if (!dom.grid) return;
+        dom.grid.querySelectorAll(".tile.done-blink").forEach((tile) => {
+          tile.classList.remove("done-blink");
+        });
+      }, 1100);
+    }
+
+    function updateProgress() {
+      if (!dom.progressFill || !dom.progressPct) return;
+      const totalMoves = Math.max(0, (Array.isArray(steps) ? steps.length : 1) - 1);
+      const safeIdx = Math.max(0, Math.min(idx, totalMoves));
+      const pct = totalMoves > 0 ? Math.round((safeIdx / totalMoves) * 100) : 0;
+
+      const complexity = Math.max(0, Math.min(1, (totalMoves - 8) / 18));
+      const progressRatio = pct / 100;
+      const redBlend = Math.max(0, Math.min(1, progressRatio * (0.35 + 0.65 * complexity)));
+
+      const c1Start = [59, 130, 246];
+      const c2Start = [20, 184, 166];
+      const c1Red   = [239, 68, 68];
+      const c2Red   = [244, 63, 94];
+
+      const mix = (a, b, t) => a.map((ch, i) => Math.round(ch + (b[i] - ch) * t));
+      const [r1, g1, b1] = mix(c1Start, c1Red, redBlend);
+      const [r2, g2, b2] = mix(c2Start, c2Red, redBlend);
+
+      dom.progressFill.style.width = `${pct}%`;
+      dom.progressFill.style.background = `linear-gradient(90deg, rgb(${r1}, ${g1}, ${b1}), rgb(${r2}, ${g2}, ${b2}))`;
+
+      const nextText = `${pct}%`;
+      if (dom.progressPct.textContent !== nextText) {
+        dom.progressPct.textContent = nextText;
+        dom.progressPct.classList.remove("pct-pop");
+        void dom.progressPct.offsetWidth;
+        dom.progressPct.classList.add("pct-pop");
+      }
+      dom.progressPct.style.color = redBlend > 0.55 ? "#fca5a5" : (redBlend > 0.22 ? "#fde68a" : "#cbd5e1");
+
+      if (pct === 100 && totalMoves > 0 && dom.grid && !dom.grid.dataset.solvedNotified) {
+        dom.grid.dataset.solvedNotified = "1";
+        dom.grid.classList.remove("solved-celebrate");
+        void dom.grid.offsetWidth;
+        dom.grid.classList.add("solved-celebrate");
+      } else if (pct < 100 && dom.grid && dom.grid.dataset.solvedNotified) {
+        delete dom.grid.dataset.solvedNotified;
+      }
+    }
+
+    function renderBoard({ animateBoard = false, shuffleEffect = false, prevIdx = null } = {}) {
+      if (!Array.isArray(steps) || steps.length === 0) {
+        steps = [[...META]];
+      }
+      if (!Number.isInteger(idx) || idx < 0 || idx >= steps.length) {
+        idx = 0;
+      }
+      const rawBoard = steps[idx];
+      const board = Array.isArray(rawBoard) && rawBoard.length === 9 ? rawBoard : META;
+      const prevBoard = prevIdx !== null && steps[prevIdx] ? steps[prevIdx] : null;
+      const moveInfo = !shuffleEffect && prevBoard ? detectMoveDetails(prevBoard, board) : null;
+
+      dom.grid.innerHTML = "";
+      if (animateBoard) {
+        dom.grid.classList.remove("anim-grid");
+        void dom.grid.offsetWidth;
+        dom.grid.classList.add("anim-grid");
+      }
+
+      const stepPx = 93;
+
+      board.forEach((val, pos) => {
+        const tile = document.createElement("div");
+        const classes = ["tile"];
+        const isMovedTile = moveInfo && val === moveInfo.movedTile;
+        const isOldTileSlot = moveInfo && val === 0 && pos === moveInfo.prevPos;
+
+        if (val === 0) {
+          classes.push("empty");
+          if (isOldTileSlot) classes.push("vacated");
+        } else {
+          if (isMovedTile) {
+            classes.push("moved", "slide-dir");
+            const startX = -moveInfo.dc * stepPx;
+            const startY = -moveInfo.dr * stepPx;
+            tile.style.setProperty("--from-x", `${startX}px`);
+            tile.style.setProperty("--from-y", `${startY}px`);
+
+            if (moveInfo.dirLabel) {
+              const badge = document.createElement("span");
+              badge.className = "dir-badge";
+              badge.textContent = moveInfo.dirLabel;
+              tile.appendChild(badge);
+            }
+
+            setTimeout(() => {
+              if (!tile.isConnected) return;
+              tile.classList.remove("moved", "slide-dir");
+              tile.classList.add("settled-green");
+              setTimeout(() => {
+                if (!tile.isConnected) return;
+                tile.classList.remove("settled-green");
+              }, 380);
+            }, 280);
+          } else if (animateBoard) {
+            classes.push("anim-tile");
+            if (shuffleEffect) tile.style.animationDelay = `${pos * 22}ms`;
+          }
+        }
+
+        tile.className = classes.join(" ");
+        const label = document.createElement("span");
+        label.className = "tile-num";
+        label.textContent = val === 0 ? "" : val;
+        tile.appendChild(label);
+        dom.grid.appendChild(tile);
+      });
+
+      const hasMulti = steps.length > 1;
+      dom.stepInfo.textContent = `Paso ${idx + 1} / ${steps.length}`;
+      dom.stepInfo.classList.remove("anim-text");
+      void dom.stepInfo.offsetWidth;
+      dom.stepInfo.classList.add("anim-text");
+
+      dom.prevBtn.disabled = !hasMulti || idx === 0;
+      dom.nextBtn.disabled = !hasMulti || idx >= steps.length - 1;
+      dom.playBtn.disabled = !hasMulti;
+
+      updateProgress();
+
+      const isGoal = Array.isArray(board) && board.length === 9 && board.every((v, i) => v === META[i]);
+      if (isGoal && steps.length > 1 && dom.grid && !dom.grid.dataset.goalBlinked) {
+        dom.grid.dataset.goalBlinked = "1";
+        setTimeout(() => {
+          if (dom.grid && dom.grid.dataset.goalBlinked) {
+            triggerTripleGreenBlink();
+          }
+        }, 290);
+      } else if (!isGoal && dom.grid && dom.grid.dataset.goalBlinked) {
+        delete dom.grid.dataset.goalBlinked;
+      }
+    }
+
+    // Reconstruye los tableros a partir de los movimientos devueltos por Python
+    function buildPathFromMoves(start, moves) {
+      if (!Array.isArray(moves)) {
+        throw new Error("El servidor no devolvió una lista de movimientos.");
+      }
+
+      const path = [start.map((value) => value)];
+      let current = start.map((value) => value);
+
+      const offsets = {
+        arriba: -3,
+        abajo: 3,
+        izquierda: -1,
+        derecha: 1
+      };
+
+      for (const move of moves) {
+        const direction = String(move).toLowerCase().trim();
+        const offset = offsets[direction];
+
+        if (offset === undefined) {
+          throw new Error(`Movimiento desconocido: ${move}`);
+        }
+
+        const zero = current.indexOf(0);
+        const nextZero = zero + offset;
+
+        if (nextZero < 0 || nextZero >= 9) {
+          throw new Error("El servidor devolvió un movimiento fuera del tablero.");
+        }
+
+        if (direction === "izquierda" && zero % 3 === 0) {
+          throw new Error("El servidor devolvió un movimiento lateral inválido.");
+        }
+
+        if (direction === "derecha" && zero % 3 === 2) {
+          throw new Error("El servidor devolvió un movimiento lateral inválido.");
+        }
+
+        const next = current.map((value) => value);
+        [next[zero], next[nextZero]] = [next[nextZero], next[zero]];
+
+        if (!isValidMove(current, next)) {
+          throw new Error("La secuencia recibida contiene un movimiento inválido.");
+        }
+
+        path.push(next);
+        current = next;
+      }
+
+      if (!current.every((value, index) => value === META[index])) {
+        throw new Error("La secuencia recibida no alcanza el tablero objetivo.");
+      }
+
+      return path;
+    }
+
+    // Solicita la resolución al backend de Python
+    async function runSolver(algoName) {
+      stopPlay();
+      if (solvingBusy) return;
+
+      const start = Array.isArray(steps) && steps.length > 0 ? steps[0] : null;
+      if (!isValidBoard(start)) {
+        pulseText(dom.status, `${algoName}: el tablero inicial no es válido o no tiene solución.`);
+        showToast("error", "Tablero no válido");
+        return;
+      }
+
+      if (start.every((value, index) => value === META[index])) {
+        steps = [[...META]];
+        idx = 0;
+        pulseText(dom.status, `${algoName}: el tablero ya está en la meta (0 movimientos).`);
+        renderBoard({ animateBoard: true });
+        showToast("success", "Ya está resuelto");
+        return;
+      }
+
+      solvingBusy = true;
+      dom.solveAStarBtn.disabled = true;
+      dom.solveIdaBtn.disabled = true;
+      pulseText(dom.status, `Calculando con ${algoName} en Python...`);
+
+      try {
+        const response = await fetch("/api/resolver", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            estado: start,
+            algoritmo: algoName,
+            heuristica: "manhattan"
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || result.mensaje || "El servidor no pudo resolver el tablero.");
+        }
+
+        const path = buildPathFromMoves(start, result.movimientos);
+        steps = path;
+        idx = 0;
+
+        const moves = Number.isInteger(result.cantidad_movimientos)
+          ? result.cantidad_movimientos
+          : Math.max(0, path.length - 1);
+        const expanded = Number.isFinite(result.expandidos) ? result.expandidos : 0;
+        const elapsed = Number.isFinite(result.tiempo_segundos)
+          ? ` · ${result.tiempo_segundos.toFixed(4)} s`
+          : "";
+
+        pulseText(dom.status, `${algoName}: ${moves} movimientos · ${expanded} nodos explorados${elapsed}.`);
+        renderBoard({ animateBoard: true });
+        showToast("success", `${algoName}: ${moves} pasos`);
+      } catch (error) {
+        const message = error && error.message ? error.message : "Error de conexión con Python.";
+        pulseText(dom.status, `${algoName}: ${message}`);
+        showToast("error", `Error en ${algoName}`);
+      } finally {
+        solvingBusy = false;
+        dom.solveAStarBtn.disabled = false;
+        dom.solveIdaBtn.disabled = false;
+      }
+    }
+  </script>
+  <script>
+    // Etapa 14: Panel de presets, ventana modal y registro de eventos
+    function selectPresetBoard(board, label, stepsHint) {
+      if (!isValidBoard(board)) {
+        pulseText(dom.status, "La combinación seleccionada no es resoluble.");
+        showToast("error", "Combinación inválida");
+        return;
+      }
+      stopPlay();
+      if (typeof shuffleTimer !== "undefined" && shuffleTimer) {
+        clearInterval(shuffleTimer);
+        clearTimeout(shuffleTimer);
+        shuffleTimer = null;
+        if (dom.grid) dom.grid.classList.remove("shuffling");
+      }
+
+      steps = [board.map((x) => x)];
+      idx = 0;
+      renderDrawerPresets();
+      closeDrawer();
+      pulseText(dom.status, `Preset "${label}" (${stepsHint}). Elige Resolver con A* o Resolver con IDA*.`);
+      renderBoard({ animateBoard: true });
+      showToast("success", `${label} · ${stepsHint}`);
+    }
+
+    function renderDrawerPresets() {
+      if (!dom.drawerList) return;
+      dom.drawerList.innerHTML = "";
+
+      DIFFICULTY_PRESETS.forEach((group) => {
+        const sec = document.createElement("section");
+        sec.className = `drawer-group tier-${group.tier}`;
+
+        const head = document.createElement("div");
+        head.className = "drawer-group-head";
+
+        const badge = document.createElement("span");
+        badge.className = "tier-pill";
+        badge.textContent = group.level;
+
+        const range = document.createElement("span");
+        range.className = "tier-range";
+        range.textContent = group.hint;
+
+        head.appendChild(badge);
+        head.appendChild(range);
+        sec.appendChild(head);
+
+        group.items.forEach((item, i) => {
+          const key = `${group.tier}-${i}`;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `preset-item tier-${group.tier}${activePresetKey === key ? " selected" : ""}`;
+          btn.addEventListener("click", () => {
+            activePresetKey = key;
+            selectPresetBoard(item.board, item.name, group.hint);
+          });
+
+          const mini = document.createElement("div");
+          mini.className = "mini-board";
+          item.board.forEach((val) => {
+            const cell = document.createElement("span");
+            cell.className = val === 0 ? "mini-cell empty" : "mini-cell";
+            cell.textContent = val === 0 ? "" : String(val);
+            mini.appendChild(cell);
+          });
+
+          const info = document.createElement("span");
+          info.className = "preset-info";
+
+          const title = document.createElement("span");
+          title.className = "preset-name";
+          title.textContent = item.name;
+
+          const sub = document.createElement("span");
+          sub.className = "preset-sub";
+          sub.textContent = `[${item.board.join(", ")}]`;
+
+          info.appendChild(title);
+          info.appendChild(sub);
+
+          btn.appendChild(mini);
+          btn.appendChild(info);
+          sec.appendChild(btn);
+        });
+
+        dom.drawerList.appendChild(sec);
+      });
+    }
+
+    function openDrawer() {
+      if (!dom.drawerBackdrop || !dom.drawerPanel) return;
+      renderDrawerPresets();
+      dom.drawerBackdrop.classList.remove("closing");
+      dom.drawerBackdrop.classList.add("open");
+      if (dom.drawerBtn) dom.drawerBtn.classList.add("active");
+    }
+
+    function closeDrawer() {
+      if (!dom.drawerBackdrop || !dom.drawerBackdrop.classList.contains("open") || dom.drawerBackdrop.classList.contains("closing")) return;
+      dom.drawerBackdrop.classList.add("closing");
+      if (dom.drawerBtn) dom.drawerBtn.classList.remove("active");
+      setTimeout(() => {
+        dom.drawerBackdrop.classList.remove("open", "closing");
+      }, 280);
+    }
+
+    function openModal() {
+      dom.infoBtn.classList.remove("anim-enter", "popping");
+      void dom.infoBtn.offsetWidth;
+      dom.infoBtn.classList.add("popping", "active");
+      dom.infoModal.classList.remove("closing");
+      dom.infoModal.classList.add("open");
+    }
+
+    function closeModal() {
+      if (!dom.infoModal.classList.contains("open") || dom.infoModal.classList.contains("closing")) return;
+      dom.infoBtn.classList.remove("active", "popping");
+      void dom.infoBtn.offsetWidth;
+      dom.infoBtn.classList.add("popping");
+      dom.infoModal.classList.add("closing");
+      setTimeout(() => {
+        dom.infoModal.classList.remove("open", "closing");
+        dom.infoBtn.classList.remove("popping");
+      }, 320);
+    }
+
+    function initApp() {
+      dom = {
+        grid: document.getElementById("grid"),
+        status: document.getElementById("status"),
+        stepInfo: document.getElementById("stepInfo"),
+        progressFill: document.getElementById("progressFill"),
+        progressPct: document.getElementById("progressPct"),
+        shuffleBtn: document.getElementById("shuffleBtn"),
+        solveAStarBtn: document.getElementById("solveAStarBtn"),
+        solveIdaBtn: document.getElementById("solveIdaBtn"),
+        prevBtn: document.getElementById("prevBtn"),
+        nextBtn: document.getElementById("nextBtn"),
+        playBtn: document.getElementById("playBtn"),
+        jsonInput: document.getElementById("jsonInput"),
+        drawerBtn: document.getElementById("drawerBtn"),
+        drawerBackdrop: document.getElementById("drawerBackdrop"),
+        drawerPanel: document.getElementById("drawerPanel"),
+        closeDrawerBtn: document.getElementById("closeDrawerBtn"),
+        drawerList: document.getElementById("drawerList"),
+        infoBtn: document.getElementById("infoBtn"),
+        infoModal: document.getElementById("infoModal"),
+        closeModalBtn: document.getElementById("closeModalBtn"),
+        toast: document.getElementById("toast"),
+        toastMsg: document.getElementById("toastMsg")
+      };
+
+      dom.shuffleBtn.addEventListener("click", shuffleBoard);
+      dom.solveAStarBtn.addEventListener("click", () => runSolver("A*"));
+      dom.solveIdaBtn.addEventListener("click", () => runSolver("IDA*"));
+
+      dom.prevBtn.addEventListener("click", () => {
+        stopPlay();
+        if (!Array.isArray(steps) || steps.length <= 1) return;
+        if (idx > 0) {
+          const prev = idx;
+          idx--;
+          renderBoard({ animateBoard: true, prevIdx: prev });
+        }
+      });
+
+      dom.nextBtn.addEventListener("click", () => {
+        stopPlay();
+        if (!Array.isArray(steps) || steps.length <= 1) return;
+        if (idx < steps.length - 1) {
+          const prev = idx;
+          idx++;
+          renderBoard({ animateBoard: true, prevIdx: prev });
+        }
+      });
+
+      dom.playBtn.addEventListener("click", () => {
+        if (!Array.isArray(steps) || steps.length <= 1) {
+          stopPlay();
+          return;
+        }
+        if (timer) return stopPlay();
+        if (idx < 0 || idx >= steps.length - 1) idx = 0;
+
+        dom.playBtn.textContent = "Pausar";
+        dom.playBtn.classList.add("playing");
+        timer = setInterval(() => {
+          if (Array.isArray(steps) && idx < steps.length - 1) {
+            const prev = idx;
+            idx++;
+            renderBoard({ animateBoard: true, prevIdx: prev });
+          } else {
+            stopPlay();
+          }
+        }, 360);
+      });
+
+      dom.jsonInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        stopPlay();
+
+        if (file.size === 0) {
+          pulseText(dom.status, "El archivo JSON seleccionado está vacío.");
+          showToast("error", "JSON vacío");
+          e.target.value = "";
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onerror = () => {
+          pulseText(dom.status, "No se pudo leer el archivo seleccionado.");
+          showToast("error", "Error al leer JSON");
+          e.target.value = "";
+        };
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            const errorMsg = validateSolutionData(data);
+
+            if (errorMsg) {
+              pulseText(dom.status, errorMsg);
+              showToast("error", "JSON no válido");
+              return;
+            }
+
+            steps = data;
+            idx = 0;
+            pulseText(dom.status, `Cargado ${file.name} (${steps.length} pasos).`);
+            renderBoard({ animateBoard: true });
+            showToast("success", `Cargado ${file.name}`);
+          } catch {
+            pulseText(dom.status, "El archivo seleccionado no tiene un JSON válido.");
+            showToast("error", "Error al leer JSON");
+          } finally {
+            e.target.value = "";
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      dom.drawerBtn.addEventListener("click", openDrawer);
+      dom.closeDrawerBtn.addEventListener("click", closeDrawer);
+      dom.drawerBackdrop.addEventListener("click", (e) => {
+        if (e.target === dom.drawerBackdrop) closeDrawer();
+      });
+      dom.infoBtn.addEventListener("click", openModal);
+      dom.closeModalBtn.addEventListener("click", closeModal);
+      dom.infoModal.addEventListener("click", (e) => {
+        if (e.target === dom.infoModal) closeModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeDrawer();
+          closeModal();
+        }
+      });
+      renderDrawerPresets();
+
+      renderBoard({ animateBoard: true });
+    }
+
+    document.addEventListener("DOMContentLoaded", initApp);
+  </script>
+  <style>
+    /* Etapa 15: Variables y estilos generales */
+    :root {
+      --bg-top: #090d16;
+      --bg-bottom: #0f172a;
+      --surface: #162033;
+      --surface-alt: #1e2d47;
+      --border: #2c3e5c;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --astar: #3b82f6;
+      --astar-glow: rgba(59, 130, 246, 0.34);
+      --ida: #14b8a6;
+      --ida-glow: rgba(20, 184, 166, 0.32);
+      --moved: #f59e0b;
+      --ok-bg: #15803d;
+      --ok-soft: #22c55e;
+      --err-bg: #b91c1c;
+      --err-soft: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 20px 16px 68px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(59, 130, 246, 0.14), transparent 45%),
+        radial-gradient(circle at 82% 88%, rgba(20, 184, 166, 0.12), transparent 45%),
+        linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+      overflow-x: hidden;
+    }
+
+    /* Etapa 16: Estilos de toast, panel lateral y modal */
+    .toast {
+      display: none;
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      align-items: stretch;
+      max-width: calc(100vw - 32px);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #27303f;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    .toast.show,
+    .toast.hide {
+      display: flex;
+    }
+
+    .toast-face-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 13px;
+      color: #ffffff;
+      background: #475569;
+    }
+
+    .toast.success .toast-face-box {
+      background: linear-gradient(135deg, var(--ok-soft), var(--ok-bg));
+    }
+
+    .toast.error .toast-face-box {
+      background: linear-gradient(135deg, var(--err-soft), var(--err-bg));
+    }
+
+    .toast-face {
+      width: 28px;
+      height: 28px;
+      display: none;
+    }
+
+    .toast.success .face-happy,
+    .toast.error .face-sad {
+      display: block;
+    }
+
+    .toast-msg {
+      display: flex;
+      align-items: center;
+      padding: 10px 15px 10px 13px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #e5e7eb;
+      background: #2b3444;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      animation: toastBottomIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .toast.hide {
+      animation: toastBottomOut 0.3s ease forwards;
+    }
+
+    .toast.show.success .face-happy {
+      animation: happySmooth 2.35s ease-in-out forwards;
+    }
+
+    .toast.show.success .mouth-happy {
+      stroke-dasharray: 28;
+      stroke-dashoffset: 28;
+      animation: smileSmoothDraw 2.05s ease-in-out 0.18s forwards;
+    }
+
+    .toast.show.error .face-sad {
+      animation: sadSmooth 2.35s ease-in-out forwards;
+    }
+
+    .toast.show.error .mouth-sad {
+      stroke-dasharray: 28;
+      stroke-dashoffset: 28;
+      animation: frownSmoothDraw 2.05s ease-in-out 0.18s forwards;
+    }
+
+    .drawer-btn {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      padding: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      background: rgba(22, 32, 51, 0.94);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 25;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.16s ease;
+    }
+
+    .drawer-btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: #38bdf8;
+    }
+
+    .drawer-btn.active {
+      background: #0284c7;
+      border-color: #7dd3fc;
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.24);
+    }
+
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 35;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+      animation: modalBackdropIn 0.24s ease forwards;
+    }
+
+    .drawer-backdrop.open .drawer-panel {
+      animation: drawerSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .drawer-backdrop.closing {
+      display: flex;
+      animation: modalBackdropOut 0.26s ease forwards;
+    }
+
+    .drawer-backdrop.closing .drawer-panel {
+      animation: drawerSlideOut 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .drawer-panel {
+      width: min(84vw, 324px);
+      height: 100%;
+      background: linear-gradient(180deg, #121b2e 0%, #0d1424 100%);
+      border-right: 1px solid rgba(148, 163, 184, 0.18);
+      border-top-right-radius: 20px;
+      border-bottom-right-radius: 20px;
+      box-shadow: 18px 0 46px rgba(0, 0, 0, 0.62);
+      padding: 18px 14px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 2px 4px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .drawer-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: -0.01em;
+    }
+
+    .drawer-subtitle {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .drawer-close {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 999px;
+      font-size: 18px;
+      line-height: 1;
+      background: rgba(30, 45, 71, 0.8);
+      color: #e2e8f0;
+      box-shadow: none;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .drawer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .drawer-group {
+      --lvl-accent: #38bdf8;
+      --lvl-soft: rgba(56, 189, 248, 0.12);
+      --lvl-border: rgba(56, 189, 248, 0.34);
+      --lvl-glow: rgba(56, 189, 248, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .drawer-group.tier-easy {
+      --lvl-accent: #34d399;
+      --lvl-soft: rgba(16, 185, 129, 0.11);
+      --lvl-border: rgba(52, 211, 153, 0.34);
+      --lvl-glow: rgba(16, 185, 129, 0.22);
+    }
+
+    .drawer-group.tier-medium {
+      --lvl-accent: #38bdf8;
+      --lvl-soft: rgba(56, 189, 248, 0.12);
+      --lvl-border: rgba(56, 189, 248, 0.36);
+      --lvl-glow: rgba(56, 189, 248, 0.22);
+    }
+
+    .drawer-group.tier-hard {
+      --lvl-accent: #fbbf24;
+      --lvl-soft: rgba(245, 158, 11, 0.12);
+      --lvl-border: rgba(251, 191, 36, 0.38);
+      --lvl-glow: rgba(245, 158, 11, 0.22);
+    }
+
+    .drawer-group.tier-extreme {
+      --lvl-accent: #fb7185;
+      --lvl-soft: rgba(244, 63, 94, 0.12);
+      --lvl-border: rgba(251, 113, 133, 0.38);
+      --lvl-glow: rgba(244, 63, 94, 0.24);
+    }
+
+    .drawer-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    .tier-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--lvl-accent);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--lvl-soft);
+      border: 1px solid var(--lvl-border);
+    }
+
+    .tier-range {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .preset-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      text-align: left;
+      background: rgba(22, 32, 51, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: none;
+      transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .preset-item:hover:not(:disabled) {
+      transform: translateX(3px);
+      background: var(--lvl-soft);
+      border-color: var(--lvl-border);
+      box-shadow: 0 8px 20px var(--lvl-glow);
+    }
+
+    .preset-item.selected {
+      background: var(--lvl-soft);
+      border-color: var(--lvl-accent);
+      box-shadow: 0 0 0 1px var(--lvl-border), 0 8px 22px var(--lvl-glow);
+    }
+
+    .preset-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .preset-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .preset-sub {
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .info-btn {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      padding: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      background: rgba(22, 32, 51, 0.94);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 25;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .info-btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: #60a5fa;
+    }
+
+    .info-btn.active {
+      background: #2563eb;
+      border-color: #93c5fd;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.25);
+    }
+
+    .info-btn.popping {
+      animation: infoClickAnim 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* Etapa 17: Estilos del tablero, fichas, controles y modal */
+    .header {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      max-width: 440px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+      text-align: center;
+      background: linear-gradient(90deg, #eff6ff, #99f6e4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .meta {
+      min-height: 24px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .main-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 13px;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 84px);
+      gap: 9px;
+      padding: 12px;
+      border-radius: 18px;
+      background: rgba(22, 32, 51, 0.94);
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .grid.shuffling {
+      overflow: visible;
+      perspective: 750px;
+      border-color: rgba(56, 189, 248, 0.75);
+      transition: border-color 0.45s ease;
+      animation: waterSplashImpact 1.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .grid.shuffling::before,
+    .grid.shuffling::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 22px;
+      pointer-events: none;
+      border: 2px solid rgba(56, 189, 248, 0.65);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .grid.shuffling::before {
+      animation: splashRipplePrimary 1.08s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .grid.shuffling::after {
+      border-color: rgba(20, 184, 166, 0.55);
+      animation: splashRippleSecondary 1.08s cubic-bezier(0.16, 1, 0.3, 1) 0.16s forwards;
+    }
+
+    .tile {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 700;
+      user-select: none;
+      color: #fff;
+      background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+      box-shadow: 0 6px 14px rgba(29, 78, 216, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tile.tile-turn {
+      transform-style: preserve-3d;
+      backface-visibility: visible;
+      animation: tileSmoothTurn 0.64s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .tile.done-blink {
+      animation: tripleGreenDone 1.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+      z-index: 4;
+    }
+
+    .tile.settled-green {
+      background: linear-gradient(145deg, #34d399, #059669);
+      color: #06281e;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: background 0.28s ease, color 0.28s ease, box-shadow 0.28s ease, transform 0.2s ease;
+    }
+
+    .tile.settled-green .dir-badge {
+      background: rgba(6, 40, 30, 0.18);
+      color: #06281e;
+    }
+
+    .tile.moved {
+      background: linear-gradient(145deg, #fbbf24, #d97706);
+      color: #0f172a;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      z-index: 3;
+    }
+
+    .tile.slide-dir {
+      --from-x: 0px;
+      --from-y: 0px;
+      animation: slideFromOrigin 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .dir-badge {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      padding: 2px 4px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.22);
+      color: #0f172a;
+    }
+
+    .tile.empty {
+      color: transparent;
+      background: rgba(9, 13, 22, 0.72);
+      border: 2px dashed #334155;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .tile.empty.vacated {
+      border-color: rgba(251, 191, 36, 0.55);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 282px;
+      padding: 2px 2px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(22, 32, 51, 0.95);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--astar), var(--ida));
+      transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1), background 0.32s ease;
+    }
+
+    .progress-pct {
+      min-width: 38px;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      font-variant-numeric: tabular-nums;
+      display: inline-block;
+      transform-origin: right center;
+      transition: color 0.25s ease;
+    }
+
+    .progress-pct.pct-pop {
+      animation: pctNumberPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .controls-primary,
+    .controls-playback,
+    .controls-secondary {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+    }
+
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 650;
+      color: #fff;
+      background: var(--astar);
+      box-shadow: 0 6px 14px var(--astar-glow);
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease, background 0.2s ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    button.ida {
+      background: var(--ida);
+      box-shadow: 0 6px 14px var(--ida-glow);
+    }
+
+    button.secondary {
+      background: #27354f;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    button.playing {
+      background: #059669;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+      animation: pulsePlay 1.2s ease-in-out infinite;
+    }
+
+    button:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      box-shadow: none;
+      animation: none;
+    }
+
+    #stepInfo {
+      min-width: 76px;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    label.file-btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(22, 32, 51, 0.88);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+    }
+
+    label.file-btn:hover {
+      color: #fff;
+      border-color: #60a5fa;
+      background: var(--surface-alt);
+      transform: translateY(-1px);
+    }
+
+    label.file-btn:active {
+      transform: scale(0.96);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 30;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: modalBackdropIn 0.28s ease forwards;
+    }
+
+    .modal-backdrop.open .modal {
+      animation: modalCardIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .modal-backdrop.closing {
+      display: flex;
+      animation: modalBackdropOut 0.3s ease forwards;
+    }
+
+    .modal-backdrop.closing .modal {
+      animation: modalCardOut 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 450px;
+      padding: 20px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid #354a6e;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal h3 {
+      margin: 0 0 10px;
+      font-size: 1.12rem;
+    }
+
+    .modal p {
+      margin: 0 0 9px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: #cbd5e1;
+    }
+
+    .modal strong {
+      color: #fff;
+    }
+
+    .modal-footer {
+      margin-top: 12px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 0.76rem;
+      line-height: 1.4;
+      color: var(--muted);
+      opacity: 0.85;
+    }
+
+    .mini-board {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 2px;
+      padding: 3px;
+      border-radius: 8px;
+      background: rgba(9, 13, 22, 0.85);
+      border: 1px solid var(--lvl-border);
+      flex-shrink: 0;
+    }
+
+    .mini-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.56rem;
+      font-weight: 700;
+      line-height: 1;
+      border-radius: 2px;
+      color: #e2e8f0;
+      background: rgba(148, 163, 184, 0.14);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mini-cell.empty {
+      background: transparent;
+      color: transparent;
+    }
+
+    .grid.solved-celebrate {
+      animation: solvedPulse 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* Etapa 18: Clases utilitarias y keyframes de animacion */
+    .anim-enter {
+      animation: enterUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .anim-grid {
+      animation: gridPop 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .anim-tile {
+      animation: tilePop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .anim-text {
+      animation: textFade 0.24s ease;
+    }
+
+    @keyframes tripleGreenDone {
+      0%, 100% {
+        background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+        color: #fff;
+        box-shadow: 0 6px 14px rgba(29, 78, 216, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+        transform: scale(1);
+      }
+      14%, 47%, 80% {
+        background: linear-gradient(145deg, #34d399, #059669);
+        color: #052e22;
+        box-shadow: 0 0 22px rgba(52, 211, 153, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+        transform: scale(1.045);
+      }
+      29%, 62%, 93% {
+        background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+        color: #fff;
+        box-shadow: 0 6px 14px rgba(29, 78, 216, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+        transform: scale(1);
+      }
+    }
+
+    @keyframes pctNumberPop {
+      0% { transform: scale(1) translateY(0); }
+      45% { transform: scale(1.15) translateY(-1.5px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    @keyframes slideFromOrigin {
+      0% { transform: translate(var(--from-x), var(--from-y)) scale(1.04); }
+      100% { transform: translate(0, 0) scale(1); }
+    }
+
+    @keyframes waterSplashImpact {
+      0% {
+        border-color: rgba(56, 189, 248, 0.75);
+        transform: scale(1.035) translateY(-3px);
+        box-shadow: 0 24px 44px rgba(0, 0, 0, 0.5), 0 0 0 0 rgba(56, 189, 248, 0.4);
+      }
+      20% {
+        border-color: rgba(56, 189, 248, 0.85);
+        transform: scale(0.96) translateY(5px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55), 0 0 24px rgba(56, 189, 248, 0.28);
+      }
+      50% {
+        border-color: rgba(20, 184, 166, 0.65);
+        transform: scale(1.02) translateY(-2px);
+        box-shadow: 0 22px 42px rgba(0, 0, 0, 0.48), 0 0 16px rgba(20, 184, 166, 0.18);
+      }
+      78% {
+        border-color: rgba(44, 62, 92, 0.9);
+        transform: scale(0.995) translateY(1px);
+        box-shadow: 0 19px 39px rgba(0, 0, 0, 0.46), 0 0 6px rgba(20, 184, 166, 0.05);
+      }
+      100% {
+        border-color: var(--border);
+        transform: scale(1) translateY(0);
+        box-shadow: 0 18px 38px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      }
+    }
+
+    @keyframes splashRipplePrimary {
+      0% { opacity: 0.78; transform: scale(0.97); }
+      65% { opacity: 0.22; }
+      100% { opacity: 0; transform: scale(1.22); }
+    }
+
+    @keyframes splashRippleSecondary {
+      0% { opacity: 0.65; transform: scale(0.98); }
+      65% { opacity: 0.18; }
+      100% { opacity: 0; transform: scale(1.28); }
+    }
+
+    @keyframes tileSmoothTurn {
+      0% { transform: perspective(650px) rotateY(0deg) scale(1); }
+      45% { transform: perspective(650px) rotateY(180deg) scale(1.045); }
+      82% { transform: perspective(650px) rotateY(345deg) scale(1.008); }
+      100% { transform: perspective(650px) rotateY(360deg) scale(1); }
+    }
+
+    @keyframes enterUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes gridPop {
+      from { transform: scale(0.98); }
+      to { transform: scale(1); }
+    }
+
+    @keyframes tilePop {
+      0% { transform: scale(0.9); }
+      65% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes textFade {
+      from { opacity: 0.35; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulsePlay {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    @keyframes infoClickAnim {
+      0% { transform: scale(1) rotate(0deg); }
+      35% { transform: scale(1.24) rotate(-18deg); }
+      70% { transform: scale(0.92) rotate(10deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes drawerSlideIn {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(0); }
+    }
+
+    @keyframes drawerSlideOut {
+      from { transform: translateX(0); }
+      to { transform: translateX(-100%); }
+    }
+
+    @keyframes modalBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes modalBackdropOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    @keyframes modalCardIn {
+      from { opacity: 0; transform: translateY(24px) scale(0.92); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes modalCardOut {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 0; transform: translateY(18px) scale(0.93); }
+    }
+
+    @keyframes toastBottomIn {
+      from { opacity: 0; transform: translate(-50%, 24px) scale(0.96); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+
+    @keyframes toastBottomOut {
+      from { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      to { opacity: 0; transform: translate(-50%, 20px) scale(0.96); }
+    }
+
+    @keyframes happySmooth {
+      0% { transform: scale(0.82) rotate(-10deg); }
+      35% { transform: scale(1.12) rotate(7deg); }
+      68% { transform: scale(0.98) rotate(-4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes smileSmoothDraw {
+      0% { stroke-dashoffset: 28; }
+      100% { stroke-dashoffset: 0; }
+    }
+
+    @keyframes sadSmooth {
+      0% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(2px) rotate(-7deg); }
+      55% { transform: translateY(4px) rotate(6deg); }
+      80% { transform: translateY(2px) rotate(-3deg); }
+      100% { transform: translateY(1px) rotate(0deg); }
+    }
+
+    @keyframes frownSmoothDraw {
+      0% { stroke-dashoffset: 28; }
+      100% { stroke-dashoffset: 0; }
+    }
+
+    @keyframes solvedPulse {
+      0% { box-shadow: 0 18px 38px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(52, 211, 153, 0.5); }
+      45% { box-shadow: 0 20px 44px rgba(0, 0, 0, 0.48), 0 0 28px rgba(52, 211, 153, 0.32); }
+      100% { box-shadow: 0 18px 38px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+    }
+  </style>
+</body>
+</html>

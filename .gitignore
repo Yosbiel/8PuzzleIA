@@ -1,0 +1,41 @@
+# Entornos virtuales de Python
+venv/
+.venv/
+env/
+
+# Archivos temporales de Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Archivos de configuración local
+.env
+.env.*
+!.env.example
+
+# Bases de datos locales
+*.db
+*.sqlite
+*.sqlite3
+
+# Archivos temporales y respaldos
+*.tmp
+*.log
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
+
+# Archivos de editores
+.vscode/
+.idea/
+
+# Caché y pruebas
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Dependencias de Node, si existieran
+node_modules/
+dist/

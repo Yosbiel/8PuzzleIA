@@ -5,7 +5,10 @@ from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request
 
-RAIZ = Path(__file__).resolve().parents[1]
+if getattr(sys, "frozen", False):
+    RAIZ = Path(sys._MEIPASS)
+else:
+    RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from algoritmos import a_estrella, ida_estrella

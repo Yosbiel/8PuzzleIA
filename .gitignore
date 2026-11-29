@@ -36,6 +36,11 @@ Thumbs.db
 .coverage
 htmlcov/
 
-# Dependencias de Node, si existieran
+# Dependencias de Node
 node_modules/
+
+# Compilación y distribución
+build/
 dist/
+*.spec
+

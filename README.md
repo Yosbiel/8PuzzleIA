@@ -1,201 +1,195 @@
-<div align="center">
-
 # 8PuzzleIA
 
-### Estudio experimental de algoritmos de búsqueda informada
+Aplicación web y proyecto académico para resolver y analizar el problema del 8-Puzzle mediante algoritmos de búsqueda informada, principalmente **A\*** e **IDA\***, utilizando las heurísticas de **Manhattan** y **fichas fuera de lugar**.
 
-**Comparación de A* e IDA* mediante diferentes heurísticas en el problema del 8-Puzzle.**
+El proyecto permite ejecutar los algoritmos, visualizar el proceso de resolución y realizar experimentos para comparar su rendimiento mediante distintas métricas.
 
----
+## Características
 
-Proyecto académico de Inteligencia Artificial
+- Resolución del 8-Puzzle mediante A* e IDA*.
+- Uso y comparación de las heurísticas Manhattan y fichas fuera de lugar.
+- Interfaz web desarrollada con Flask.
+- Visualización del proceso y de las soluciones.
+- Ejecución y análisis de experimentos.
+- Registro de resultados en archivos CSV.
+- Pruebas automatizadas.
+- Flujo de compilación para generar una aplicación ejecutable para Windows mediante GitHub Actions.
 
-**Yosbiel Alejandro Díaz Cala**
+## Tecnologías
 
-</div>
+- Python
+- Flask
+- HTML
+- CSS
+- JavaScript
+- Git y GitHub
+- PyInstaller (para la compilación de Windows)
 
----
+## Estructura del proyecto
 
-## Descripción
+```text
+8PuzzleIA/
+├── backend/                       # Aplicación y lógica de los algoritmos
+│   ├── algoritmos.py
+│   ├── heuristicas.py
+│   ├── app.py
+│   ├── experimentos.py
+│   └── analisis.py
+├── static/                         # CSS y JavaScript
+├── templates/                      # Plantillas HTML
+├── tests/                           # Pruebas automatizadas
+├── scripts/                          # Scripts de utilidad
+│   ├── archivo/                      # Scripts antiguos archivados
+│   ├── actualizar_interfaz_8puzzle.sh
+│   ├── analizar.sh
+│   ├── descargar_paquetes.sh
+│   ├── ejecutar_experimentos.sh
+│   ├── iniciar.sh
+│   └── verificar.sh
+├── windows/                          # Scripts auxiliares para Windows
+├── documentacion_tecnica/            # Inventarios y notas de organización
+├── 1_Informe/                        # Informe académico
+├── 2_Resultados/                     # Resultados y datos experimentales
+├── 3_Scripts_y_Documentacion/        # Material documental histórico
+├── 4_Codigo_Fuente/                  # Copia organizada del código
+├── 5_Respaldo/                       # Archivos de respaldo
+├── 6_Presentacion/                   # Presentación del proyecto
+├── 7_Propuesta/                      # Propuesta académica
+├── resultados/                        # Resultados usados por el proyecto
+├── iniciar.py                         # Punto de entrada auxiliar
+├── requirements.txt
+└── requirements-build.txt
+```
 
-8PuzzleIA es un proyecto académico orientado al estudio, implementación y evaluación experimental de algoritmos de búsqueda informada aplicados al problema clásico del 8-Puzzle.
+## Requisitos
 
-El sistema permite resolver configuraciones del tablero mediante los algoritmos **A\*** e **IDA\***, utilizando distintas heurísticas, visualizar las soluciones y analizar los resultados obtenidos.
+- Python 3.10 o superior (se recomienda una versión compatible con Flask y las dependencias del proyecto).
+- pip.
+- Un navegador web.
 
-El proyecto integra una aplicación web interactiva, herramientas de experimentación, análisis estadístico, pruebas automatizadas y documentación académica.
+## Instalación y ejecución
 
-## Objetivos
+### 1. Instalar dependencias
 
-- Implementar los algoritmos A* e IDA*.
-- Evaluar diferentes heurísticas aplicadas al 8-Puzzle.
-- Comparar el rendimiento de los algoritmos.
-- Analizar el tiempo de ejecución y los nodos expandidos.
-- Visualizar las soluciones mediante una interfaz web.
-- Realizar experimentos reproducibles.
-
-## Algoritmos implementados
-
-| Algoritmo | Descripción |
-|---|---|
-| A* | Búsqueda informada que combina el coste acumulado y la estimación heurística. |
-| IDA* | Búsqueda mediante profundización iterativa basada en umbrales de la función de evaluación. |
-
-### Heurísticas
-
-- **Distancia Manhattan:** suma de las distancias Manhattan de cada ficha respecto a su posición objetivo.
-- **Fichas mal colocadas:** número de fichas que no se encuentran en su posición objetivo, excluyendo el espacio vacío.
-
-## Diseño experimental
-
-El proyecto contempla un conjunto de 15 instancias distribuidas en cinco niveles de mezcla:
-
-| Movimientos de mezcla | Instancias |
-|---|---:|
-| 5 | 3 |
-| 10 | 3 |
-| 15 | 3 |
-| 20 | 3 |
-| 25 | 3 |
-| **Total** | **15** |
-
-Cada instancia se evalúa mediante las cuatro combinaciones de algoritmos y heurísticas:
-
-- A* + Manhattan.
-- A* + fichas mal colocadas.
-- IDA* + Manhattan.
-- IDA* + fichas mal colocadas.
-
-Esto representa un total de **60 ejecuciones experimentales**.
-
-### Métricas de evaluación
-
-- Tiempo de ejecución.
-- Nodos expandidos.
-- Longitud de la solución.
-
-> La longitud de mezcla representa los movimientos aleatorios aplicados desde el estado objetivo y no necesariamente la distancia óptima del estado generado.
-
-## Aplicación web
-
-La aplicación utiliza una arquitectura basada en:
-
-| Tecnología | Función |
-|---|---|
-| Python | Implementación de algoritmos y lógica del backend. |
-| Flask | Servidor web y comunicación con la aplicación. |
-| HTML | Estructura de la interfaz. |
-| CSS | Diseño visual. |
-| JavaScript | Interactividad y comunicación con el backend. |
-
-La aplicación permite interactuar con el tablero y utilizar los algoritmos implementados para obtener y visualizar soluciones.
-
-## Organización del proyecto
-
-| Directorio | Contenido |
-|---|---|
-| `1_Informe/` | Informe académico en PDF y DOCX. |
-| `2_Resultados/` | Instancias, resultados experimentales y resúmenes en CSV. |
-| `3_Scripts_y_Documentacion/` | Scripts de ejecución, verificación, análisis y documentación. |
-| `4_Codigo_Fuente/` | Código de la aplicación, algoritmos, interfaz y pruebas. |
-| `5_Respaldo/` | Material de respaldo del proyecto. |
-| `6_Presentacion/` | Presentación académica. |
-| `7_Propuesta/` | Documento de propuesta del proyecto. |
-| `backend/` | Backend y lógica de la aplicación. |
-| `static/` | Recursos CSS y JavaScript. |
-| `templates/` | Plantillas HTML. |
-| `tests/` | Pruebas automatizadas. |
-| `resultados/` | Resultados generados durante las ejecuciones locales. |
-
-## Ejecución en Android mediante Termux
-
-Se requiere Python 3.10 o superior y Flask.
-
-Instalación de dependencias:
+Desde la raíz del repositorio:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Comandos disponibles
+### 2. Iniciar la aplicación
 
-| Comando | Función |
-|---|---|
-| `bash scripts/verificar.sh` | Verifica sintaxis y pruebas. |
-| `python backend/experimentos.py generar` | Genera las instancias experimentales. |
-| `bash scripts/ejecutar_experimentos.sh` | Ejecuta los experimentos. |
-| `bash scripts/analizar.sh` | Realiza el análisis de resultados. |
-| `bash scripts/iniciar.sh` | Inicia la aplicación web. |
+```bash
+python backend/app.py
+```
 
-La aplicación se abre localmente en:
+En Termux, también puedes iniciar la aplicación mediante el script:
 
-`http://127.0.0.1:5000`
+```bash
+bash scripts/iniciar.sh
+```
 
-## Ejecución en Windows
+Una vez iniciado Flask, abre en el navegador la dirección que aparezca en la terminal, normalmente:
 
-El proyecto dispone de un proceso de compilación automatizado para generar un ejecutable independiente de Windows mediante GitHub Actions y PyInstaller.
+```text
+http://127.0.0.1:5000
+```
 
-> La versión compilada permite ejecutar la aplicación sin instalar Python ni Flask en el equipo donde se utiliza el ejecutable.
+Mantén la terminal abierta mientras utilizas la aplicación.
 
-### Ejecutar la aplicación
+## Scripts de utilidad
 
-1. Accede al repositorio en GitHub.
-2. Abre la sección **Actions**.
-3. Selecciona el workflow de compilación para Windows.
-4. Ejecuta el workflow si no existe una compilación reciente.
-5. Descarga el artefacto generado.
-6. Extrae el contenido del archivo ZIP.
-7. Ejecuta `8PuzzleIA.exe`.
+Todos los scripts de uso habitual están en `scripts/` y se ejecutan desde la raíz del proyecto.
 
-El navegador se abrirá automáticamente y la aplicación estará disponible en:
+### Verificar código y pruebas
 
-`http://127.0.0.1:5000`
+```bash
+bash scripts/verificar.sh
+```
 
-### Compilación automatizada
+### Ejecutar experimentos
 
-El proceso de GitHub Actions realiza las siguientes tareas:
+```bash
+bash scripts/ejecutar_experimentos.sh
+```
 
-1. Obtiene el código del repositorio.
-2. Prepara el entorno de Python en Windows.
-3. Instala las dependencias de compilación.
-4. Ejecuta PyInstaller.
-5. Genera el ejecutable.
-6. Publica el artefacto descargable.
+### Analizar resultados
 
-La compilación también puede iniciarse automáticamente al realizar cambios en las ramas configuradas en el workflow.
+```bash
+bash scripts/analizar.sh
+```
 
-[Acceder a GitHub Actions](https://github.com/Yosbiel/8PuzzleIA/actions)
+### Actualizar la interfaz
 
-> Los artefactos de GitHub Actions tienen un periodo de almacenamiento limitado. Para conservar una compilación de manera permanente, se recomienda publicar una GitHub Release.
+```bash
+bash scripts/actualizar_interfaz_8puzzle.sh
+```
 
-## Pruebas automatizadas
+### Descargar paquetes para el entorno Windows
 
-El proyecto incluye pruebas destinadas a verificar el comportamiento de los algoritmos y las heurísticas implementadas.
+```bash
+bash scripts/descargar_paquetes.sh
+```
 
-Estas pruebas permiten comprobar el funcionamiento de componentes fundamentales y detectar errores durante el desarrollo.
+Consulta el contenido de cada script antes de ejecutarlo si necesitas conocer sus acciones o requisitos específicos.
+
+## Experimentos
+
+El proyecto incluye un conjunto de instancias del 8-Puzzle para evaluar los algoritmos y heurísticas.
+
+El estudio experimental contempla 15 instancias, distribuidas en distintos niveles de mezcla, y compara las combinaciones de algoritmo y heurística. Se registran métricas de rendimiento y resultados de las ejecuciones para facilitar el análisis.
+
+Los datos y resúmenes experimentales se almacenan en archivos CSV. El flujo de trabajo de experimentación y análisis se gestiona mediante los scripts y módulos incluidos en `backend/` y `scripts/`.
+
+## Pruebas
+
+Para ejecutar la verificación y las pruebas automatizadas:
+
+```bash
+bash scripts/verificar.sh
+```
+
+## Compilación para Windows
+
+El repositorio incluye un flujo de GitHub Actions para compilar la aplicación en Windows utilizando PyInstaller.
+
+1. Abre el repositorio en GitHub.
+2. Accede a la pestaña **Actions**.
+3. Selecciona el flujo de compilación de Windows.
+4. Ejecuta el flujo manualmente si está disponible, o espera a que se active por los eventos configurados.
+5. Cuando finalice correctamente, abre la ejecución correspondiente.
+6. Descarga el artefacto `8PuzzleIA-Windows`.
+
+El artefacto contiene la aplicación compilada para Windows. La compilación se realiza en GitHub Actions, por lo que no es necesario instalar PyInstaller en el teléfono para obtener el ejecutable.
 
 ## Datos y documentación académica
 
-El repositorio reúne los materiales relacionados con el desarrollo y evaluación del proyecto:
+El proyecto mantiene sus materiales académicos en directorios separados:
 
-- Informe académico.
-- Propuesta inicial.
-- Presentación.
-- Instancias experimentales.
-- Resultados obtenidos.
-- Scripts de automatización.
-- Código fuente.
-- Pruebas automatizadas.
+- `1_Informe/`: informe del estudio.
+- `2_Resultados/`: resultados y datos experimentales.
+- `3_Scripts_y_Documentacion/`: material documental y scripts conservados.
+- `4_Codigo_Fuente/`: copia organizada del código fuente.
+- `5_Respaldo/`: respaldos.
+- `6_Presentacion/`: presentación.
+- `7_Propuesta/`: propuesta académica.
 
----
+La documentación técnica adicional está en `documentacion_tecnica/`.
 
-<div align="center">
+## Git
 
-### Proyecto académico de Inteligencia Artificial
+La rama de trabajo principal es `main`.
 
-**8PuzzleIA**
+Para actualizar el repositorio remoto después de confirmar los cambios localmente:
 
-Yosbiel Alejandro Díaz Cala
+```bash
+git add -A
+git commit -m "Descripción de los cambios"
+git push origin main
+```
 
-2026–2027
+## Autor
 
-</div>
+**Yosbiel Alejandro Díaz Cala**
+
+Proyecto académico y de desarrollo sobre algoritmos de búsqueda aplicados al 8-Puzzle.

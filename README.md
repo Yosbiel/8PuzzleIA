@@ -4,7 +4,7 @@
 
 ### Estudio experimental de algoritmos de búsqueda informada
 
-**Comparación de A* e IDA* mediante diferentes heurísticas en el problema del 8-Puzzle.**
+**Comparación de A\* e IDA\* mediante diferentes heurísticas en el problema del 8-Puzzle.**
 
 ---
 

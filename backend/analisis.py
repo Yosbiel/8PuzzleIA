@@ -19,7 +19,8 @@ def analizar():
 
     campos = (
         "algoritmo", "heuristica", "casos", "resueltos",
-        "tiempo_promedio", "expansiones_promedio", "movimientos_promedio"
+        "tiempo_promedio", "expansiones_promedio", "movimientos_promedio",
+        "memoria_pico_promedio_kib"
     )
     with DESTINO.open("w", newline="", encoding="utf-8") as archivo:
         escritor = csv.DictWriter(archivo, fieldnames=campos)
@@ -38,6 +39,7 @@ def analizar():
                 "tiempo_promedio": promedio("tiempo_segundos"),
                 "expansiones_promedio": promedio("expandidos"),
                 "movimientos_promedio": promedio("movimientos"),
+                "memoria_pico_promedio_kib": promedio("memoria_pico_kib"),
             })
     print(f"Resumen creado: {DESTINO}")
 

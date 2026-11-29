@@ -1,5 +1,5 @@
-algoritmo,heuristica,casos,resueltos,tiempo_promedio,expansiones_promedio,movimientos_promedio
-A*,mal_colocadas,15,15,0.04179110,777.06666667,11.66666667
-A*,manhattan,15,15,0.00900786,130.60000000,11.66666667
-IDA*,mal_colocadas,15,15,0.08618837,2227.40000000,11.66666667
-IDA*,manhattan,15,15,0.01176624,196.33333333,11.66666667
+algoritmo,heuristica,casos,resueltos,tiempo_promedio,expansiones_promedio,movimientos_promedio,memoria_pico_promedio_kib
+A*,mal_colocadas,15,15,0.04274237,777.06666667,11.66666667,110.65913333
+A*,manhattan,15,15,0.00899183,130.60000000,11.66666667,12.64640000
+IDA*,mal_colocadas,15,15,0.08517104,2227.40000000,11.66666667,2.17946667
+IDA*,manhattan,15,15,0.01155866,196.33333333,11.66666667,1.90726667

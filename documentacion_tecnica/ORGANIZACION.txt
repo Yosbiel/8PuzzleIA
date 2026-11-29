@@ -3,23 +3,15 @@ ORGANIZACION DEL PROYECTO 8PUZZLE IA
 1_Informe
 Contiene el informe academico final en Word y PDF.
 
-2_Resultados
-Contiene las instancias, resultados experimentales y resumen
-estadistico de los experimentos.
-
-3_Scripts_y_Documentacion
-Contiene material documental y copias de apoyo de scripts
-de ejecucion, instalacion, verificacion y analisis.
-
-4_Presentacion
+2_Presentacion
 Contiene la presentacion academica del proyecto.
 
-5_Propuesta
+3_Propuesta
 Contiene la propuesta inicial del proyecto.
 
 backend
-Contiene Flask, los algoritmos A* e IDA*, las heuristicas,
-los experimentos y el analisis.
+Contiene la aplicacion Flask, los algoritmos A* e IDA*,
+las heuristicas, los experimentos y el analisis.
 
 static
 Contiene los archivos CSS y JavaScript de la interfaz.
@@ -31,24 +23,27 @@ tests
 Contiene las pruebas automatizadas.
 
 resultados
-Contiene los archivos CSV generados por los experimentos.
+Ubicacion unica de las instancias y resultados experimentales
+en formato CSV.
 
 scripts
-Contiene los scripts de ejecucion, instalacion, verificacion,
-analisis y utilidades del proyecto.
+Contiene los scripts operativos de ejecucion, verificacion,
+analisis, actualizacion de interfaz y descarga de paquetes.
 
 windows
-Contiene herramientas auxiliares para Windows.
+Contiene las herramientas auxiliares de instalacion y arranque
+para Windows.
 
 paquetes
-Contiene los paquetes utilizados por el proyecto.
+Contiene los paquetes utilizados para preparar la ejecucion
+en Windows.
 
 documentacion_tecnica
-Contiene inventarios, notas de organizacion y respaldos.
+Contiene inventarios, notas tecnicas y respaldos necesarios.
 
 .github
 Contiene la configuracion de automatizacion de GitHub.
 
-El codigo fuente operativo se mantiene en las carpetas
-principales del repositorio para evitar duplicaciones
-y conservar el funcionamiento de la aplicacion.
+El codigo y las herramientas operativas se mantienen en una
+sola ubicacion para evitar duplicaciones y conservar el
+funcionamiento del proyecto.

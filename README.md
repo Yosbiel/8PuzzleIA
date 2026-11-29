@@ -94,17 +94,15 @@ La aplicación permite interactuar con el tablero y utilizar los algoritmos impl
 | Directorio | Contenido |
 |---|---|
 | `1_Informe/` | Informe académico en PDF y DOCX. |
-| `2_Resultados/` | Instancias, resultados experimentales y resúmenes en CSV. |
-| `3_Scripts_y_Documentacion/` | Material documental histórico y archivos conservados. |
-| `4_Presentacion/` | Presentación académica. |
-| `5_Propuesta/` | Documento de propuesta del proyecto. |
+| `resultados/` | Instancias, resultados experimentales y resúmenes en CSV. |
+| `2_Presentacion/` | Presentación académica. |
+| `3_Propuesta/` | Documento de propuesta del proyecto. |
 | `backend/` | Backend, algoritmos, heurísticas, aplicación, experimentos y análisis. |
 | `static/` | Recursos CSS y JavaScript. |
 | `templates/` | Plantillas HTML. |
 | `tests/` | Pruebas automatizadas. |
-| `resultados/` | Resultados generados durante las ejecuciones locales. |
+| `resultados/` | Instancias, resultados experimentales y resúmenes CSV. |
 | `scripts/` | Scripts de verificación, ejecución, análisis, actualización de interfaz y utilidades. |
-| `scripts/archivo/` | Scripts antiguos conservados como archivo. |
 | `windows/` | Scripts auxiliares de instalación y arranque para Windows. |
 | `documentacion_tecnica/` | Inventarios y notas técnicas de organización. |
 | `iniciar.py` | Punto de entrada utilizado en el empaquetado de Windows. |

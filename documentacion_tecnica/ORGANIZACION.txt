@@ -4,39 +4,51 @@ ORGANIZACION DEL PROYECTO 8PUZZLE IA
 Contiene el informe academico final en Word y PDF.
 
 2_Resultados
-Contiene los archivos CSV con las instancias, resultados experimentales
-y resumen estadistico de los experimentos.
+Contiene las instancias, resultados experimentales y resumen
+estadistico de los experimentos.
 
 3_Scripts_y_Documentacion
-Contiene copias de los scripts de ejecucion, instalacion, verificacion,
-analisis y documentacion general.
+Contiene material documental y copias de apoyo de scripts
+de ejecucion, instalacion, verificacion y analisis.
 
-4_Codigo_Fuente
-Contiene una copia del backend Python, la interfaz web, los estilos,
-JavaScript y las pruebas.
+4_Presentacion
+Contiene la presentacion academica del proyecto.
 
-Contiene una copia de seguridad de la interfaz HTML original.
+5_Propuesta
+Contiene la propuesta inicial del proyecto.
 
 backend
-Contiene Flask, los algoritmos A* e IDA*, heuristicas y experimentos.
+Contiene Flask, los algoritmos A* e IDA*, las heuristicas,
+los experimentos y el analisis.
 
 static
 Contiene los archivos CSS y JavaScript de la interfaz.
 
 templates
-Contiene la pagina HTML de la aplicacion.
+Contiene las plantillas HTML de la aplicacion.
 
 tests
 Contiene las pruebas automatizadas.
 
 resultados
-Contiene los CSV originales generados por los experimentos.
+Contiene los archivos CSV generados por los experimentos.
 
-Los archivos originales de ejecucion permanecen en la carpeta principal
-para conservar el funcionamiento del proyecto.
+scripts
+Contiene los scripts de ejecucion, instalacion, verificacion,
+analisis y utilidades del proyecto.
 
-5_Presentacion
-Contiene la presentacion academica del proyecto.
+windows
+Contiene herramientas auxiliares para Windows.
 
-6_Propuesta
-Contiene la propuesta inicial del proyecto.
+paquetes
+Contiene los paquetes utilizados por el proyecto.
+
+documentacion_tecnica
+Contiene inventarios, notas de organizacion y respaldos.
+
+.github
+Contiene la configuracion de automatizacion de GitHub.
+
+El codigo fuente operativo se mantiene en las carpetas
+principales del repositorio para evitar duplicaciones
+y conservar el funcionamiento de la aplicacion.

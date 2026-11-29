@@ -1,9 +1,11 @@
 INVENTARIO DEL PROYECTO 8PUZZLE IA
 
 Fecha de inventario:
-Fri Nov 27 12:09:21 CST 2026
+2026-11-29 14:48:15 CST
 
 Archivos:
+./.github/workflows/compilar-windows.yml | 1521 bytes
+./.gitignore | 500 bytes
 ./1_Informe/Informe_Final_8Puzzle_Definitivo.docx | 183920 bytes
 ./1_Informe/Informe_Final_8Puzzle_Definitivo.pdf | 238059 bytes
 ./2_Resultados/instancias_8puzzle.csv | 461 bytes
@@ -20,40 +22,34 @@ Archivos:
 ./3_Scripts_y_Documentacion/organizar_proyecto.sh | 1199 bytes
 ./3_Scripts_y_Documentacion/requirements.txt | 16 bytes
 ./3_Scripts_y_Documentacion/verificar.sh | 142 bytes
-./4_Codigo_Fuente/backend/algoritmos.py | 3323 bytes
-./4_Codigo_Fuente/backend/analisis.py | 1769 bytes
-./4_Codigo_Fuente/backend/app.py | 1894 bytes
-./4_Codigo_Fuente/backend/experimentos.py | 3486 bytes
-./4_Codigo_Fuente/backend/heuristicas.py | 549 bytes
-./4_Codigo_Fuente/static/script.js | 6449 bytes
-./4_Codigo_Fuente/static/style.css | 5494 bytes
-./4_Codigo_Fuente/templates/index.html | 63187 bytes
-./4_Codigo_Fuente/templates/index.html.bak | 4380 bytes
-./4_Codigo_Fuente/tests/test_algoritmos.py | 801 bytes
-./5_Presentacion/Presentacion_8Puzzle.pptx | 726539 bytes
-./6_Propuesta/Propuesta_8Puzzle.docx | 23427 bytes
-./ORGANIZACION.txt | 1099 bytes
-./README.md | 1116 bytes
-./actualizar_interfaz_8puzzle.sh | 16880 bytes
-./analizar.sh | 91 bytes
-./backend/algoritmos.py | 3323 bytes
+./4_Presentacion/Presentacion_8Puzzle.pptx | 800042 bytes
+./5_Propuesta/Propuesta_8Puzzle.docx | 23219 bytes
+./README.md | 7213 bytes
+./backend/algoritmos.py | 5812 bytes
 ./backend/analisis.py | 1769 bytes
-./backend/app.py | 1894 bytes
+./backend/app.py | 1968 bytes
 ./backend/experimentos.py | 3486 bytes
-./backend/heuristicas.py | 549 bytes
-./descargar_paquetes.sh | 281 bytes
-./ejecutar_experimentos.sh | 95 bytes
-./iniciar.sh | 86 bytes
-./iniciar_windows.bat | 54 bytes
-./instalar_windows.bat | 252 bytes
-./organizar_proyecto.sh | 1199 bytes
+./backend/heuristicas.py | 1072 bytes
+./documentacion_tecnica/ORGANIZACION.txt | 1325 bytes
+./documentacion_tecnica/respaldos/index.html.bak | 4380 bytes
+./iniciar.py | 597 bytes
+./requirements-build.txt | 32 bytes
 ./requirements.txt | 16 bytes
 ./resultados/instancias_8puzzle.csv | 461 bytes
 ./resultados/resultados_experimentales.csv | 3170 bytes
 ./resultados/resumen_experimental.csv | 333 bytes
+./scripts/actualizar_interfaz_8puzzle.sh | 16891 bytes
+./scripts/analizar.sh | 94 bytes
+./scripts/archivo/organizar_proyecto.sh | 568 bytes
+./scripts/archivo/organizar_proyecto.shc | 568 bytes
+./scripts/descargar_paquetes.sh | 284 bytes
+./scripts/ejecutar_experimentos.sh | 98 bytes
+./scripts/iniciar.sh | 89 bytes
+./scripts/verificar.sh | 145 bytes
 ./static/script.js | 6449 bytes
 ./static/style.css | 5494 bytes
 ./templates/index.html | 63187 bytes
 ./templates/index.html.bak | 4380 bytes
-./tests/test_algoritmos.py | 801 bytes
-./verificar.sh | 142 bytes
+./tests/test_algoritmos.py | 1102 bytes
+./windows/iniciar_windows.bat | 54 bytes
+./windows/instalar_windows.bat | 252 bytes

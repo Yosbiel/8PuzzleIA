@@ -30,9 +30,8 @@ Archivos:
 ./4_Codigo_Fuente/templates/index.html | 63187 bytes
 ./4_Codigo_Fuente/templates/index.html.bak | 4380 bytes
 ./4_Codigo_Fuente/tests/test_algoritmos.py | 801 bytes
-./5_Respaldo/index.html.bak | 4380 bytes
-./6_Presentacion/Presentacion_8Puzzle.pptx | 726539 bytes
-./7_Propuesta/Propuesta_8Puzzle.docx | 23427 bytes
+./5_Presentacion/Presentacion_8Puzzle.pptx | 726539 bytes
+./6_Propuesta/Propuesta_8Puzzle.docx | 23427 bytes
 ./ORGANIZACION.txt | 1099 bytes
 ./README.md | 1116 bytes
 ./actualizar_interfaz_8puzzle.sh | 16880 bytes

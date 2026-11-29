@@ -15,7 +15,6 @@ analisis y documentacion general.
 Contiene una copia del backend Python, la interfaz web, los estilos,
 JavaScript y las pruebas.
 
-5_Respaldo
 Contiene una copia de seguridad de la interfaz HTML original.
 
 backend
@@ -36,8 +35,8 @@ Contiene los CSV originales generados por los experimentos.
 Los archivos originales de ejecucion permanecen en la carpeta principal
 para conservar el funcionamiento del proyecto.
 
-6_Presentacion
+5_Presentacion
 Contiene la presentacion academica del proyecto.
 
-7_Propuesta
+6_Propuesta
 Contiene la propuesta inicial del proyecto.

@@ -97,9 +97,8 @@ La aplicación permite interactuar con el tablero y utilizar los algoritmos impl
 | `2_Resultados/` | Instancias, resultados experimentales y resúmenes en CSV. |
 | `3_Scripts_y_Documentacion/` | Material documental histórico y archivos conservados. |
 | `4_Codigo_Fuente/` | Código de la aplicación, algoritmos, interfaz y pruebas. |
-| `5_Respaldo/` | Material de respaldo del proyecto. |
-| `6_Presentacion/` | Presentación académica. |
-| `7_Propuesta/` | Documento de propuesta del proyecto. |
+| `5_Presentacion/` | Presentación académica. |
+| `6_Propuesta/` | Documento de propuesta del proyecto. |
 | `backend/` | Backend, algoritmos, heurísticas, aplicación, experimentos y análisis. |
 | `static/` | Recursos CSS y JavaScript. |
 | `templates/` | Plantillas HTML. |

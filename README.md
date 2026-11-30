@@ -134,6 +134,30 @@ La aplicación se abre localmente en:
 
 `http://127.0.0.1:5000`
 
+### Acceso desde una PC mediante la red Wi-Fi
+
+También es posible ejecutar el servidor Flask en un teléfono Android mediante Termux y acceder a la aplicación desde una PC conectada a la misma red Wi-Fi.
+
+Para habilitar este acceso, el servidor debe escuchar en todas las interfaces de red: `app.run(host="0.0.0.0", port=5000, debug=False)`.
+
+#### Pasos
+
+1. Conecta el teléfono y la PC a la misma red Wi-Fi.
+2. Consulta la dirección IP del teléfono en los detalles de su conexión Wi-Fi.
+3. En Termux, ejecuta el proyecto con `bash scripts/iniciar.sh`, desde la raíz del repositorio.
+4. Mantén Termux abierto y el servidor en ejecución.
+5. En el navegador de la PC, accede utilizando la IP del teléfono y el puerto 5000. Por ejemplo: `http://192.168.1.105:5000`. Sustituye la IP del ejemplo por la dirección real de tu teléfono.
+
+En este modo, Android ejecuta Flask y la PC accede a la interfaz mediante la red local.
+
+#### Consideraciones
+
+- La IP puede cambiar, por lo que debes consultar la dirección actual del teléfono.
+- Ambos dispositivos deben estar conectados a una red que permita la comunicación entre ellos.
+- Un VPN puede interferir con la conexión.
+- El aislamiento de dispositivos del router o el firewall puede impedir el acceso.
+- Escuchar en `0.0.0.0` permite que otros dispositivos de la red intenten conectarse. Utiliza redes de confianza y mantén `debug=False`.
+
 ## Ejecución en Windows
 
 El proyecto dispone de un proceso de compilación automatizado para generar un ejecutable independiente de Windows mediante GitHub Actions y PyInstaller.

@@ -94,14 +94,13 @@ La aplicación permite interactuar con el tablero y utilizar los algoritmos impl
 | Directorio | Contenido |
 |---|---|
 | `1_Informe/` | Informe académico en PDF y DOCX. |
-| `resultados/` | Instancias, resultados experimentales y resúmenes en CSV. |
 | `2_Presentacion/` | Presentación académica. |
 | `3_Propuesta/` | Documento de propuesta del proyecto. |
+| `resultados/` | Instancias, resultados experimentales y resúmenes en CSV. |
 | `backend/` | Backend, algoritmos, heurísticas, aplicación, experimentos y análisis. |
 | `static/` | Recursos CSS y JavaScript. |
 | `templates/` | Plantillas HTML. |
 | `tests/` | Pruebas automatizadas. |
-| `resultados/` | Instancias, resultados experimentales y resúmenes CSV. |
 | `scripts/` | Scripts de verificación, ejecución, análisis, actualización de interfaz y utilidades. |
 | `windows/` | Scripts auxiliares de instalación y arranque para Windows. |
 | `documentacion_tecnica/` | Inventarios y notas técnicas de organización. |
@@ -127,53 +126,32 @@ pip install -r requirements.txt
 | `bash scripts/ejecutar_experimentos.sh` | Ejecuta los experimentos. |
 | `bash scripts/analizar.sh` | Realiza el análisis de resultados. |
 | `bash scripts/iniciar.sh` | Inicia la aplicación web. |
-| `bash scripts/actualizar_interfaz_8puzzle.sh` | Actualiza la interfaz web mediante el script de automatización. |
-| `bash scripts/descargar_paquetes.sh` | Descarga paquetes para el entorno Windows, según la configuración del script. |
 
-La aplicación se abre localmente en:
+La aplicación puede abrirse desde el propio teléfono mediante:
 
 `http://127.0.0.1:5000`
 
 ### Acceso desde una PC mediante la red Wi-Fi
 
-También es posible ejecutar el servidor Flask en un teléfono Android mediante Termux y acceder a la aplicación desde una PC conectada a la misma red Wi-Fi.
+También es posible acceder a la aplicación desde una PC conectada a la misma red Wi-Fi que el teléfono donde se ejecuta Flask.
 
-Para habilitar este acceso, el servidor debe escuchar en todas las interfaces de red: `app.run(host="0.0.0.0", port=5000, debug=False)`.
+Para permitir conexiones desde otros dispositivos, Flask debe escuchar en todas las interfaces de red mediante `app.run(host="0.0.0.0", port=5000, debug=False)`.
 
-#### Pasos
+Con el servidor iniciado mediante `bash scripts/iniciar.sh`, consulta la IP del teléfono en los detalles de la conexión Wi-Fi y accede desde el navegador de la PC utilizando esa dirección y el puerto 5000. Por ejemplo: `http://192.168.1.105:5000`, sustituyendo la IP por la correspondiente al teléfono.
 
-1. Conecta el teléfono y la PC a la misma red Wi-Fi.
-2. Consulta la dirección IP del teléfono en los detalles de su conexión Wi-Fi.
-3. En Termux, ejecuta el proyecto con `bash scripts/iniciar.sh`, desde la raíz del repositorio.
-4. Mantén Termux abierto y el servidor en ejecución.
-5. En el navegador de la PC, accede utilizando la IP del teléfono y el puerto 5000. Por ejemplo: `http://192.168.1.105:5000`. Sustituye la IP del ejemplo por la dirección real de tu teléfono.
-
-En este modo, Android ejecuta Flask y la PC accede a la interfaz mediante la red local.
-
-#### Consideraciones
-
-- La IP puede cambiar, por lo que debes consultar la dirección actual del teléfono.
-- Ambos dispositivos deben estar conectados a una red que permita la comunicación entre ellos.
-- Un VPN puede interferir con la conexión.
-- El aislamiento de dispositivos del router o el firewall puede impedir el acceso.
-- Escuchar en `0.0.0.0` permite que otros dispositivos de la red intenten conectarse. Utiliza redes de confianza y mantén `debug=False`.
+Este acceso depende de que la red permita la comunicación entre ambos dispositivos. Si la conexión falla, un VPN, el firewall o el aislamiento de dispositivos del router pueden impedirla. Utiliza una red de confianza.
 
 ## Ejecución en Windows
 
-El proyecto dispone de un proceso de compilación automatizado para generar un ejecutable independiente de Windows mediante GitHub Actions y PyInstaller.
-
-> La versión compilada permite ejecutar la aplicación sin instalar Python ni Flask en el equipo donde se utiliza el ejecutable.
+El proyecto permite generar un ejecutable independiente de Windows mediante GitHub Actions y PyInstaller, sin necesidad de instalar Python ni Flask en el equipo donde se ejecuta.
 
 ### Ejecutar la aplicación
 
-1. Accede al repositorio en GitHub.
-2. Abre la sección **Actions**.
-3. Selecciona el workflow de compilación para Windows.
-4. Ejecuta el workflow si no existe una compilación reciente.
-5. Abre la ejecución completada y localiza el artefacto `8PuzzleIA-Windows`.
-6. Descarga el artefacto generado.
-7. Extrae el contenido del archivo ZIP.
-8. Ejecuta `8PuzzleIA.exe`.
+1. Accede al repositorio en GitHub y abre **Actions**.
+2. Selecciona el workflow de compilación para Windows.
+3. Ejecuta el workflow si no existe una compilación reciente.
+4. Abre la ejecución completada y descarga el artefacto `8PuzzleIA-Windows`.
+5. Extrae el archivo ZIP y ejecuta `8PuzzleIA.exe`.
 
 El navegador se abrirá automáticamente y la aplicación estará disponible en:
 
@@ -181,39 +159,17 @@ El navegador se abrirá automáticamente y la aplicación estará disponible en:
 
 ### Compilación automatizada
 
-El proceso de GitHub Actions realiza las siguientes tareas:
-
-1. Obtiene el código del repositorio.
-2. Prepara el entorno de Python en Windows.
-3. Instala las dependencias de compilación.
-4. Ejecuta PyInstaller.
-5. Genera el ejecutable.
-6. Publica el artefacto descargable.
+GitHub Actions prepara el entorno de Python, instala las dependencias, ejecuta PyInstaller y publica el ejecutable como artefacto descargable.
 
 La compilación también puede iniciarse automáticamente al realizar cambios en las ramas configuradas en el workflow.
 
 [Acceder a GitHub Actions](https://github.com/Yosbiel/8PuzzleIA/actions)
 
-> Los artefactos de GitHub Actions tienen un periodo de almacenamiento limitado y están disponibles durante el plazo de retención configurado en el workflow.
+> Los artefactos de GitHub Actions tienen un periodo de almacenamiento limitado, determinado por la configuración de retención del workflow.
 
 ## Pruebas automatizadas
 
-El proyecto incluye pruebas destinadas a verificar el comportamiento de los algoritmos y las heurísticas implementadas.
-
-Estas pruebas permiten comprobar el funcionamiento de componentes fundamentales y detectar errores durante el desarrollo.
-
-## Datos y documentación académica
-
-El repositorio reúne los materiales relacionados con el desarrollo y evaluación del proyecto:
-
-- Informe académico.
-- Propuesta inicial.
-- Presentación.
-- Instancias experimentales.
-- Resultados obtenidos.
-- Scripts de automatización.
-- Código fuente.
-- Pruebas automatizadas.
+El proyecto incluye pruebas automatizadas para verificar el funcionamiento de los algoritmos y las heurísticas e identificar errores durante el desarrollo.
 
 ---
 

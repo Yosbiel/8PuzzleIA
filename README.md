@@ -72,7 +72,7 @@ El cálculo ocurre en la PC, dentro del servidor de Python. Si cancelas, la inte
 
 ## Aplicación web
 
-Puedes mezclar el tablero, moverlo a mano, cargar una configuración propia y resolverla con A\* o IDA\*. Los botones **Manhattan** y **Fichas mal colocadas** eligen la heurística, y **Cancelar cálculo** detiene la espera mientras se resuelve.
+Puedes mezclar el tablero y armarlo tocando las fichas que están junto al hueco. Si una ficha no puede moverse, se marca en rojo. Al armar el tablero en su orden, las fichas parpadean en verde y el contador muestra los movimientos que usaste. **Reiniciar** vuelve al tablero mezclado. También puedes resolverlo con A\* o IDA\*. Los botones **Manhattan** y **Fichas mal colocadas** eligen la heurística, y **Cancelar cálculo** detiene la espera mientras se resuelve.
 
 El panel ☰ tiene tres vistas:
 

@@ -255,6 +255,8 @@
 
     <div class="controls-mezclar anim-enter">
       <button id="shuffleBtn" class="secondary">Mezclar</button>
+      <button id="reiniciarBtn" class="secondary" disabled>Reiniciar</button>
+      <span id="contadorMov" class="contador">Movimientos: 0</span>
     </div>
 
     <div class="controls-resolver anim-enter">
@@ -278,12 +280,6 @@
       <button id="nextBtn" class="secondary">Siguiente</button>
     </div>
 
-    <div class="controls-secondary anim-enter">
-      <label class="file-btn">
-        Cargar solucion.json
-        <input id="jsonInput" type="file" accept=".json,application/json" />
-      </label>
-    </div>
   </main>
 
   <!-- Modal explicativo y pie de pagina -->
@@ -465,6 +461,84 @@
       }
     }
 
+    function esAdyacenteAlVacio(board, pos) {
+      const vacio = board.indexOf(0);
+      if (vacio < 0 || board[pos] === 0) return false;
+      const fa = Math.floor(pos / 3), ca = pos % 3, fv = Math.floor(vacio / 3), cv = vacio % 3;
+      return Math.abs(fa - fv) + Math.abs(ca - cv) === 1;
+    }
+
+    function moverFicha(pos) {
+      if (solvingBusy) return;
+      const actual = Array.isArray(steps[idx]) ? steps[idx] : META;
+      if (!esAdyacenteAlVacio(actual, pos)) return;
+      if (!tableroInicial) tableroInicial = [...actual];
+      const nuevo = [...actual];
+      const vacio = nuevo.indexOf(0);
+      [nuevo[vacio], nuevo[pos]] = [nuevo[pos], nuevo[vacio]];
+      movimientosManuales++;
+      stopPlay();
+      steps = [nuevo];
+      idx = 0;
+      renderBoard({ animateBoard: true });
+      actualizarContador();
+      if (nuevo.every((v, i) => v === META[i])) {
+        pulseText(dom.status, `¡Tablero armado en ${movimientosManuales} movimientos!`);
+        actualizarContador(`¡Armado en ${movimientosManuales} movimientos!`);
+        celebrarMeta();
+      } else {
+        pulseText(dom.status, "Ficha movida. Puedes resolver este tablero con A* o IDA*.");
+      }
+    }
+
+    let tableroInicial = null;
+    let movimientosManuales = 0;
+
+    function actualizarContador(texto) {
+      const el = document.getElementById("contadorMov");
+      if (el) el.textContent = texto || `Movimientos: ${movimientosManuales}`;
+      const btn = document.getElementById("reiniciarBtn");
+      if (btn) btn.disabled = !tableroInicial;
+    }
+
+    function reiniciarContadorMezcla() {
+      tableroInicial = null;
+      movimientosManuales = 0;
+      actualizarContador();
+    }
+
+    function reiniciarTablero() {
+      if (!tableroInicial || solvingBusy) return;
+      stopPlay();
+      steps = [[...tableroInicial]];
+      idx = 0;
+      movimientosManuales = 0;
+      renderBoard({ animateBoard: true });
+      actualizarContador();
+      pulseText(dom.status, "Tablero reiniciado al estado mezclado.");
+    }
+
+    function marcarError(tile) {
+      if (solvingBusy) return;
+      tile.classList.remove("tile-error");
+      void tile.offsetWidth;
+      tile.classList.add("tile-error");
+      tile.addEventListener("animationend", () => tile.classList.remove("tile-error"), { once: true });
+    }
+
+    function celebrarMeta() {
+      const fichas = [...dom.grid.querySelectorAll(".tile:not(.empty)")];
+      fichas.forEach(f => { f.classList.remove("tile-meta"); void f.offsetWidth; f.classList.add("tile-meta"); });
+      setTimeout(() => fichas.forEach(f => f.classList.remove("tile-meta")), 1800);
+    }
+
+    function esResolubleTablero(t) {
+      const f = t.filter(x => x !== 0);
+      let inv = 0;
+      for (let i = 0; i < f.length; i++) for (let j = i + 1; j < f.length; j++) if (f[i] > f[j]) inv++;
+      return inv % 2 === 0;
+    }
+
     function renderBoard({ animateBoard = false, shuffleEffect = false, prevIdx = null } = {}) {
       if (!Array.isArray(steps) || steps.length === 0) {
         steps = [[...META]];
@@ -530,6 +604,16 @@
         label.className = "tile-num";
         label.textContent = val === 0 ? "" : val;
         tile.appendChild(label);
+        if (!solvingBusy) {
+          if (val !== 0 && esAdyacenteAlVacio(board, pos)) {
+            tile.classList.add("movable");
+            tile.setAttribute("role", "button");
+            tile.setAttribute("aria-label", `Mover ficha ${val}`);
+            tile.addEventListener("click", () => moverFicha(pos));
+          } else {
+            tile.addEventListener("click", () => marcarError(tile));
+          }
+        }
         dom.grid.appendChild(tile);
       });
 
@@ -840,7 +924,6 @@
         prevBtn: document.getElementById("prevBtn"),
         nextBtn: document.getElementById("nextBtn"),
         playBtn: document.getElementById("playBtn"),
-        jsonInput: document.getElementById("jsonInput"),
         drawerBtn: document.getElementById("drawerBtn"),
         drawerBackdrop: document.getElementById("drawerBackdrop"),
         drawerPanel: document.getElementById("drawerPanel"),
@@ -854,6 +937,9 @@
       };
 
       dom.shuffleBtn.addEventListener("click", shuffleBoard);
+      dom.shuffleBtn.addEventListener("click", reiniciarContadorMezcla);
+      document.getElementById("reiniciarBtn").addEventListener("click", reiniciarTablero);
+      actualizarContador();
       dom.solveAStarBtn.addEventListener("click", () => runSolver("A*"));
       dom.solveIdaBtn.addEventListener("click", () => runSolver("IDA*"));
 
@@ -898,49 +984,6 @@
         }, 360);
       });
 
-      dom.jsonInput.addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        stopPlay();
-
-        if (file.size === 0) {
-          pulseText(dom.status, "El archivo JSON seleccionado está vacío.");
-          showToast("error", "JSON vacío");
-          e.target.value = "";
-          return;
-        }
-
-        const reader = new FileReader();
-        reader.onerror = () => {
-          pulseText(dom.status, "No se pudo leer el archivo seleccionado.");
-          showToast("error", "Error al leer JSON");
-          e.target.value = "";
-        };
-        reader.onload = () => {
-          try {
-            const data = JSON.parse(reader.result);
-            const errorMsg = validateSolutionData(data);
-
-            if (errorMsg) {
-              pulseText(dom.status, errorMsg);
-              showToast("error", "JSON no válido");
-              return;
-            }
-
-            steps = data;
-            idx = 0;
-            pulseText(dom.status, `Cargado ${file.name} (${steps.length} pasos).`);
-            renderBoard({ animateBoard: true });
-            showToast("success", `Cargado ${file.name}`);
-          } catch {
-            pulseText(dom.status, "El archivo seleccionado no tiene un JSON válido.");
-            showToast("error", "Error al leer JSON");
-          } finally {
-            e.target.value = "";
-          }
-        };
-        reader.readAsText(file);
-      });
 
       dom.drawerBtn.addEventListener("click", openDrawer);
       dom.closeDrawerBtn.addEventListener("click", closeDrawer);
@@ -2062,6 +2105,22 @@
   .controls-playback > button { width: 100%; }
   .controls-playback #stepInfo { grid-column: 1 / -1; text-align: center; }
   .controls-secondary { display: flex; justify-content: center; width: 100%; }
+  @keyframes parpadeoMeta {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    50% { box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.9); }
+  }
+  .tile.tile-meta { animation: parpadeoMeta 0.5s ease-in-out 3; }
+  @keyframes errorToque {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); border-color: inherit; }
+    50% { box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.95); border-color: #ef4444; }
+  }
+  .tile.tile-error { animation: errorToque 0.6s ease-in-out 1; }
+  .controls-mezclar { flex-wrap: wrap; gap: 9px; }
+  .controls-mezclar > button { flex: 1 1 0; min-width: 0; }
+  .contador { width: 100%; text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); }
+  #reiniciarBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .tile.movable { cursor: pointer; }
+  .tile.movable:active { transform: scale(0.96); }
 </style>
 
 <script>

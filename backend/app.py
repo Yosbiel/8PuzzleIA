@@ -12,12 +12,12 @@ else:
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from algoritmos import a_estrella, ida_estrella
-from heuristicas import manhattan, mal_colocadas
+from heuristicas import es_resoluble, manhattan, mal_colocadas
 
 app = Flask(
     __name__,
     template_folder=str(RAIZ / "templates"),
-    static_folder=str(RAIZ / "static"),
+    static_folder=None,
 )
 
 
@@ -35,6 +35,9 @@ def resolver():
             raise ValueError
     except (KeyError, TypeError, ValueError):
         return jsonify({"error": "El tablero debe contener los números del 0 al 8."}), 400
+
+    if not es_resoluble(estado):
+        return jsonify({"error": "Este tablero no tiene solución."}), 422
 
     nombre_algoritmo = datos.get("algoritmo", "A*")
     nombre_heuristica = datos.get("heuristica", "manhattan")

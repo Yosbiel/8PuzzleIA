@@ -1,13 +1,13 @@
 """Genera 15 tableros y ejecuta las cuatro combinaciones experimentales."""
 import csv
 import random
+import sys
 import time
 import tracemalloc
 from pathlib import Path
 
-from algoritmos import a_estrella, ida_estrella
+from algoritmos import a_estrella, ida_estrella, vecinos
 from heuristicas import manhattan, mal_colocadas
-from algoritmos import vecinos
 
 RAIZ = Path(__file__).resolve().parents[1]
 OBJETIVO = (1, 2, 3, 4, 5, 6, 7, 8, 0)
@@ -106,7 +106,6 @@ def ejecutar():
 
 
 if __name__ == "__main__":
-    import sys
     if len(sys.argv) > 1 and sys.argv[1] == "generar":
         generar_instancias()
     else:

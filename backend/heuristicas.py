@@ -32,3 +32,19 @@ def mal_colocadas(estado):
         ficha != 0 and ficha != OBJETIVO[i]
         for i, ficha in enumerate(estado)
     )
+
+
+def es_resoluble(estado):
+    """Indica si el tablero puede llegar al objetivo.
+
+    En el 8-Puzzle, la mitad de las permutaciones no tiene solución: solo son
+    resolubles las que tienen un número par de inversiones (ignorando el 0).
+    """
+    fichas = [ficha for ficha in estado if ficha != 0]
+    inversiones = sum(
+        1
+        for i in range(len(fichas))
+        for j in range(i + 1, len(fichas))
+        if fichas[i] > fichas[j]
+    )
+    return inversiones % 2 == 0

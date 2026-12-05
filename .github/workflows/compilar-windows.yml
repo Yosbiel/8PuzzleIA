@@ -5,7 +5,6 @@ on:
   push:
     branches:
       - main
-      - master
 
 jobs:
   compilar:
@@ -25,6 +24,9 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements-build.txt
 
+      - name: Ejecutar pruebas
+        run: python -m unittest discover -s tests -v
+
       - name: Compilar ejecutable
         shell: pwsh
         run: |
@@ -35,7 +37,6 @@ jobs:
             --name 8PuzzleIA `
             --paths backend `
             --add-data "templates;templates" `
-            --add-data "static;static" `
             iniciar.py
 
       - name: Preparar instrucciones

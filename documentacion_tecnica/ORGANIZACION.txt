@@ -7,43 +7,35 @@ Contiene el informe academico final en Word y PDF.
 Contiene la presentacion academica del proyecto.
 
 3_Propuesta
-Contiene la propuesta inicial del proyecto.
+Contiene la propuesta inicial del proyecto en Word y PDF.
 
 backend
-Contiene la aplicacion Flask, los algoritmos A* e IDA*,
-las heuristicas, los experimentos y el analisis.
-
-static
-Contiene los archivos CSS y JavaScript de la interfaz.
+Contiene los algoritmos A* e IDA*, las heuristicas (Manhattan y fichas
+mal colocadas), la aplicacion Flask, los experimentos y el analisis.
 
 templates
-Contiene las plantillas HTML de la aplicacion.
-
-tests
-Contiene las pruebas automatizadas.
+Contiene la interfaz web de la aplicacion (index.html).
 
 resultados
 Ubicacion unica de las instancias y resultados experimentales
 en formato CSV.
 
-scripts
-Contiene los scripts operativos de ejecucion, verificacion,
-analisis, actualizacion de interfaz y descarga de paquetes.
-
-windows
-Contiene las herramientas auxiliares de instalacion y arranque
-para Windows.
-
-paquetes
-Contiene los paquetes utilizados para preparar la ejecucion
-en Windows.
+tests
+Contiene las pruebas automatizadas.
 
 documentacion_tecnica
-Contiene inventarios, notas tecnicas y respaldos necesarios.
+Contiene este documento de organizacion del proyecto.
 
-.github
-Contiene la configuracion de automatizacion de GitHub.
+.github/workflows
+Contiene el workflow que ejecuta las pruebas y compila el ejecutable
+de Windows en GitHub Actions.
 
-El codigo y las herramientas operativas se mantienen en una
-sola ubicacion para evitar duplicaciones y conservar el
-funcionamiento del proyecto.
+iniciar.py
+Punto de entrada del ejecutable de Windows. Arranca el servidor en la
+red local y muestra la direccion para la PC y para el celular.
+
+requirements.txt
+Dependencias de ejecucion (Flask).
+
+requirements-build.txt
+Dependencias adicionales para compilar el ejecutable (PyInstaller).

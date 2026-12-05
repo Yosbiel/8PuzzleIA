@@ -6,9 +6,8 @@
   <title>Demo Visual 8-Puzzle — A* e IDA*</title>
 
   <script>
-    // Etapa 1: Estado inicial y constantes del 8-puzzle
+    // Estado inicial y constantes del 8-puzzle
     const META = [1, 2, 3, 4, 5, 6, 7, 8, 0];
-    const DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
     let steps = [
       [1, 2, 3, 4, 0, 6, 7, 5, 8],
@@ -18,9 +17,8 @@
     let idx = 0;
     let shuffleTimer = null;
     let solvingBusy = false;
-    const solverCache = new Map();
 
-    // Etapa 2: Validacion de tableros, movimientos y datos JSON
+    // Validacion de tableros, movimientos y datos JSON
     function isSolvable(board) {
       const tiles = board.filter((x) => x !== 0);
       let inv = 0;
@@ -79,7 +77,7 @@
     }
   </script>
   <script>
-    // Etapa 3: Combinaciones predefinidas por dificultad
+    // Combinaciones predefinidas por dificultad
     const DIFFICULTY_PRESETS = [
       {
         level: "Fácil",
@@ -121,7 +119,7 @@
 
     let activePresetKey = null;
 
-    // Etapa 4: Generacion aleatoria, vecinos y deteccion de movimiento
+    // Generacion aleatoria, vecinos y deteccion de movimiento
     function randomSolvableBoard() {
       const b = [...META];
       do {
@@ -133,24 +131,6 @@
       return b;
     }
 
-    function getNeighbors(board) {
-      const zero = board.indexOf(0);
-      const r = zero / 3 | 0;
-      const c = zero % 3;
-      const res = [];
-
-      for (const [dr, dc] of DIRS) {
-        const nr = r + dr;
-        const nc = c + dc;
-        if (nr >= 0 && nr < 3 && nc >= 0 && nc < 3) {
-          const next = [...board];
-          const ni = nr * 3 + nc;
-          [next[zero], next[ni]] = [next[ni], next[zero]];
-          res.push(next);
-        }
-      }
-      return res;
-    }
 
     function detectMoveDetails(prevBoard, nextBoard) {
       if (!prevBoard || !nextBoard) return null;
@@ -183,149 +163,9 @@
       return { movedTile, prevPos, nextPos, dr, dc, dirLabel };
     }
   </script>
-  <script>
-    // Etapa 5: Heuristica Manhattan y reconstruccion de ruta
-    function manhattan(board) {
-      let dist = 0;
-      for (let i = 0; i < 9; i++) {
-        const val = board[i];
-        if (val !== 0) {
-          const target = val - 1;
-          dist += Math.abs((i / 3 | 0) - (target / 3 | 0)) + Math.abs((i % 3) - (target % 3));
-        }
-      }
-      return dist;
-    }
-
-    function reconstructPath(node) {
-      const out = [];
-      let cur = node;
-      while (cur) {
-        out.push(cur.board);
-        cur = cur.parent;
-      }
-      return out.reverse();
-    }
-
-    function insertSortedNode(list, node) {
-      let lo = 0;
-      let hi = list.length;
-      while (lo < hi) {
-        const mid = (lo + hi) >> 1;
-        const m = list[mid];
-        if (m.f < node.f || (m.f === node.f && m.h <= node.h)) {
-          lo = mid + 1;
-        } else {
-          hi = mid;
-        }
-      }
-      list.splice(lo, 0, node);
-    }
-
-    // Etapa 6: Algoritmo de busqueda A*
-    function solveAStar(start) {
-      const startKey = start.join(",");
-      const cacheKey = `A*:${startKey}`;
-      if (solverCache.has(cacheKey)) return solverCache.get(cacheKey);
-
-      const goalKey = META.join(",");
-      if (startKey === goalKey) {
-        const res = { path: [start], expanded: 0 };
-        solverCache.set(cacheKey, res);
-        return res;
-      }
-
-      const h0 = manhattan(start);
-      const open = [{ board: start, g: 0, h: h0, f: h0, parent: null }];
-      const bestG = new Map([[startKey, 0]]);
-      let expanded = 0;
-
-      while (open.length > 0 && expanded < 35000) {
-        const cur = open.shift();
-        expanded++;
-
-        if (cur.board.join(",") === goalKey) {
-          const res = { path: reconstructPath(cur), expanded };
-          solverCache.set(cacheKey, res);
-          return res;
-        }
-
-        for (const next of getNeighbors(cur.board)) {
-          const key = next.join(",");
-          const ng = cur.g + 1;
-          if (!bestG.has(key) || ng < bestG.get(key)) {
-            bestG.set(key, ng);
-            const nh = manhattan(next);
-            insertSortedNode(open, { board: next, g: ng, h: nh, f: ng + nh, parent: cur });
-          }
-        }
-      }
-      return null;
-    }
-
-    // Etapa 7: Algoritmo de busqueda IDA*
-    function solveIDAStar(start) {
-      const startKey = start.join(",");
-      const cacheKey = `IDA*:${startKey}`;
-      if (solverCache.has(cacheKey)) return solverCache.get(cacheKey);
-
-      const goalKey = META.join(",");
-      if (startKey === goalKey) {
-        const res = { path: [start], expanded: 0 };
-        solverCache.set(cacheKey, res);
-        return res;
-      }
-
-      let threshold = manhattan(start);
-      let expanded = 0;
-      const maxExpanded = 85000;
-
-      function search(path, g, bound, visited) {
-        const cur = path[path.length - 1];
-        const f = g + manhattan(cur);
-        if (f > bound) return f;
-        if (cur.join(",") === goalKey) return "FOUND";
-        if (expanded >= maxExpanded) return Infinity;
-
-        expanded++;
-        let minExceeded = Infinity;
-        const ordered = getNeighbors(cur).sort((a, b) => manhattan(a) - manhattan(b));
-
-        for (const next of ordered) {
-          const key = next.join(",");
-          if (visited.has(key)) continue;
-
-          visited.add(key);
-          path.push(next);
-
-          const res = search(path, g + 1, bound, visited);
-          if (res === "FOUND") return "FOUND";
-          if (typeof res === "number" && res < minExceeded) minExceeded = res;
-
-          path.pop();
-          visited.delete(key);
-        }
-        return minExceeded;
-      }
-
-      const path = [start];
-      const visited = new Set([startKey]);
-
-      while (threshold < Infinity && expanded < maxExpanded) {
-        const nextBound = search(path, 0, threshold, visited);
-        if (nextBound === "FOUND") {
-          const res = { path: path.map((b) => [...b]), expanded };
-          solverCache.set(cacheKey, res);
-          return res;
-        }
-        threshold = nextBound;
-      }
-      return null;
-    }
-  </script>
 </head>
 <body>
-  <!-- Etapa 8: Aviso emergente toast -->
+  <!-- Aviso emergente toast -->
   <div id="toast" class="toast" role="status" aria-live="polite">
     <div class="toast-face-box">
       <svg class="toast-face face-happy" viewBox="0 0 32 32" aria-hidden="true">
@@ -344,7 +184,7 @@
     <div id="toastMsg" class="toast-msg"></div>
   </div>
 
-  <!-- Etapa 9: Botones flotantes y panel lateral de combinaciones -->
+  <!-- Botones flotantes y panel lateral de combinaciones -->
   <button id="drawerBtn" class="drawer-btn anim-enter" title="Combinaciones por dificultad" aria-label="Abrir combinaciones por dificultad">☰</button>
   <button id="infoBtn" class="info-btn anim-enter" title="Información de algoritmos" aria-label="Información de algoritmos">i</button>
 
@@ -361,7 +201,7 @@
     </nav>
   </aside>
 
-  <!-- Etapa 10: Cabecera, tablero, barra de progreso y botones de control -->
+  <!-- Cabecera, tablero, barra de progreso y botones de control -->
   <header class="header anim-enter">
     <h2>8-Puzzle — Demo A* e IDA*</h2>
     <div id="status" class="meta">Listo para mezclar o resolver</div>
@@ -391,6 +231,13 @@
     </div>
 
     <div class="controls-secondary anim-enter">
+      <label class="heuristic-picker">
+        Heurística
+        <select id="heuristicSelect" class="heuristic-select" aria-label="Heurística de búsqueda">
+          <option value="manhattan" selected>Manhattan</option>
+          <option value="mal_colocadas">Fichas mal colocadas</option>
+        </select>
+      </label>
       <label class="file-btn">
         Cargar solucion.json
         <input id="jsonInput" type="file" accept=".json,application/json" />
@@ -398,12 +245,12 @@
     </div>
   </main>
 
-  <!-- Etapa 11: Modal explicativo y pie de pagina -->
+  <!-- Modal explicativo y pie de pagina -->
   <div id="infoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
       <h3 id="modalTitle">¿Cómo funcionan A* e IDA*?</h3>
       <p>
-        Ambos utilizan la <strong>distancia Manhattan</strong> y la función <strong>f(n) = g(n) + h(n)</strong>, donde <em>g(n)</em> es el costo acumulado en pasos y <em>h(n)</em> estima lo que resta hasta la meta.
+        Ambos utilizan la función <strong>f(n) = g(n) + h(n)</strong>, donde <em>g(n)</em> es el costo acumulado en pasos y <em>h(n)</em> estima lo que resta hasta la meta. Puedes elegir <em>h(n)</em> entre la <strong>distancia Manhattan</strong> (pasos horizontales y verticales que le faltan a cada ficha) y las <strong>fichas mal colocadas</strong> (cuántas fichas no están en su lugar).
       </p>
       <p>
         <strong>A*:</strong> selecciona en cada paso el nodo con menor <em>f(n)</em> y registra estados visitados para evitar caminos peores; es rápido en tiempo, pero consume más memoria.
@@ -422,7 +269,7 @@
     <div>Ingeniería Informática · 3.er año · Inteligencia Artificial</div>
   </footer>
   <script>
-    // Etapa 12: Mensajes toast, reproduccion y animacion de mezcla
+    // Mensajes toast, reproduccion y animacion de mezcla
     let timer = null;
     let toastTimer = null;
     let toastHideTimer = null;
@@ -519,7 +366,7 @@
       }, 420);
     }
 
-    // Etapa 13: Dibujo de fichas, barra de progreso y ejecucion de buscadores
+    // Dibujo de fichas, barra de progreso y ejecucion de buscadores
     function triggerTripleGreenBlink() {
       if (!dom.grid) return;
       const tiles = dom.grid.querySelectorAll(".tile:not(.empty)");
@@ -748,10 +595,14 @@
         return;
       }
 
+      const heuristicaElegida = document.getElementById("heuristicSelect");
+      const nombreHeuristica = heuristicaElegida.value === "manhattan" ? "Manhattan" : "fichas mal colocadas";
+
       solvingBusy = true;
       dom.solveAStarBtn.disabled = true;
       dom.solveIdaBtn.disabled = true;
-      pulseText(dom.status, `Calculando con ${algoName} en Python...`);
+      heuristicaElegida.disabled = true;
+      pulseText(dom.status, `Calculando con ${algoName} (${nombreHeuristica}) en Python...`);
 
       try {
         const response = await fetch("/api/resolver", {
@@ -762,7 +613,7 @@
           body: JSON.stringify({
             estado: start,
             algoritmo: algoName,
-            heuristica: "manhattan"
+            heuristica: heuristicaElegida.value
           })
         });
 
@@ -784,22 +635,23 @@
           ? ` · ${result.tiempo_segundos.toFixed(4)} s`
           : "";
 
-        pulseText(dom.status, `${algoName}: ${moves} movimientos · ${expanded} nodos explorados${elapsed}.`);
+        pulseText(dom.status, `${algoName} (${nombreHeuristica}): ${moves} movimientos · ${expanded} nodos explorados${elapsed}.`);
         renderBoard({ animateBoard: true });
         showToast("success", `${algoName}: ${moves} pasos`);
       } catch (error) {
         const message = error && error.message ? error.message : "Error de conexión con Python.";
-        pulseText(dom.status, `${algoName}: ${message}`);
+        pulseText(dom.status, `${algoName} (${nombreHeuristica}): ${message}`);
         showToast("error", `Error en ${algoName}`);
       } finally {
         solvingBusy = false;
         dom.solveAStarBtn.disabled = false;
         dom.solveIdaBtn.disabled = false;
+        heuristicaElegida.disabled = false;
       }
     }
   </script>
   <script>
-    // Etapa 14: Panel de presets, ventana modal y registro de eventos
+    // Panel de presets, ventana modal y registro de eventos
     function selectPresetBoard(board, label, stepsHint) {
       if (!isValidBoard(board)) {
         pulseText(dom.status, "La combinación seleccionada no es resoluble.");
@@ -1064,7 +916,7 @@
     document.addEventListener("DOMContentLoaded", initApp);
   </script>
   <style>
-    /* Etapa 15: Variables y estilos generales */
+    /* Variables y estilos generales */
     :root {
       --bg-top: #090d16;
       --bg-bottom: #0f172a;
@@ -1107,7 +959,7 @@
       overflow-x: hidden;
     }
 
-    /* Etapa 16: Estilos de toast, panel lateral y modal */
+    /* Estilos de toast, panel lateral y modal */
     .toast {
       display: none;
       position: fixed;
@@ -1467,7 +1319,7 @@
     .info-btn.popping {
       animation: infoClickAnim 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    /* Etapa 17: Estilos del tablero, fichas, controles y modal */
+    /* Estilos del tablero, fichas, controles y modal */
     .header {
       margin-top: 18px;
       display: flex;
@@ -1753,6 +1605,38 @@
       transform: scale(0.96);
     }
 
+    label.heuristic-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(22, 32, 51, 0.88);
+      border: 1px solid var(--border);
+    }
+
+    select.heuristic-select {
+      font: inherit;
+      color: #fff;
+      background: transparent;
+      border: none;
+      outline: none;
+      cursor: pointer;
+    }
+
+    select.heuristic-select option {
+      background: #162033;
+      color: #fff;
+    }
+
+    select.heuristic-select:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
     input[type="file"] {
       display: none;
     }
@@ -1862,7 +1746,7 @@
     .grid.solved-celebrate {
       animation: solvedPulse 0.85s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    /* Etapa 18: Clases utilitarias y keyframes de animacion */
+    /* Clases utilitarias y keyframes de animacion */
     .anim-enter {
       animation: enterUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
     }

@@ -37,6 +37,7 @@ jobs:
             --name 8PuzzleIA `
             --paths backend `
             --add-data "templates;templates" `
+            --add-data "resultados;resultados" `
             iniciar.py
 
       - name: Preparar instrucciones

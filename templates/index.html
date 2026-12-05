@@ -82,37 +82,37 @@
       {
         level: "Fácil",
         tier: "easy",
-        hint: "~3–6 mov.",
+        hint: "4–5 mov.",
         items: [
-          { name: "Calentamiento", board: [1, 2, 3, 4, 5, 6, 0, 7, 8] },
-          { name: "Pasillo libre", board: [1, 2, 3, 4, 0, 6, 7, 5, 8] }
+          { name: "Giro corto", board: [0, 2, 3, 1, 4, 5, 7, 8, 6] },
+          { name: "Dos vueltas", board: [1, 2, 3, 7, 4, 5, 8, 0, 6] }
         ]
       },
       {
         level: "Media",
         tier: "medium",
-        hint: "~10–15 mov.",
+        hint: "11–14 mov.",
         items: [
-          { name: "Cruce central", board: [1, 2, 0, 4, 5, 3, 7, 8, 6] },
-          { name: "Esquina desplazada", board: [1, 2, 3, 4, 6, 0, 7, 5, 8] }
+          { name: "Cruce central", board: [1, 2, 6, 0, 3, 5, 4, 7, 8] },
+          { name: "Recorrido largo", board: [4, 2, 1, 7, 6, 3, 8, 5, 0] }
         ]
       },
       {
         level: "Difícil",
         tier: "hard",
-        hint: "~18–23 mov.",
+        hint: "18–22 mov.",
         items: [
-          { name: "Remolino interior", board: [5, 1, 3, 4, 0, 2, 7, 8, 6] },
-          { name: "Bloqueo cruzado", board: [4, 1, 2, 7, 6, 3, 0, 5, 8] }
+          { name: "Remolino", board: [2, 3, 5, 1, 6, 4, 0, 8, 7] },
+          { name: "Bloqueo cruzado", board: [8, 2, 0, 5, 1, 3, 6, 4, 7] }
         ]
       },
       {
         level: "Extrema",
         tier: "extreme",
-        hint: "~25–31 mov.",
+        hint: "26–29 mov.",
         items: [
-          { name: "Laberinto de 26", board: [8, 6, 7, 2, 5, 4, 3, 0, 1] },
-          { name: "Reto de profundidad", board: [6, 4, 7, 8, 5, 0, 3, 2, 1] }
+          { name: "Laberinto", board: [2, 1, 4, 3, 7, 5, 6, 8, 0] },
+          { name: "Reto de profundidad", board: [6, 5, 7, 8, 2, 3, 4, 0, 1] }
         ]
       }
     ];
@@ -197,7 +197,43 @@
         </div>
         <button id="closeDrawerBtn" type="button" class="drawer-close" aria-label="Cerrar panel">×</button>
       </div>
-      <div id="drawerList" class="drawer-list"></div>
+      <div class="seg" id="segControl">
+      <button type="button" class="seg-btn" aria-pressed="true" data-vista="tableros">Tableros</button>
+      <button type="button" class="seg-btn" aria-pressed="false" data-vista="resultados">Experimento</button>
+      <button type="button" class="seg-btn" aria-pressed="false" data-vista="sesion">En vivo</button>
+    </div>
+    <div id="drawerList" class="drawer-list"></div>
+    <div id="resultadosView" class="res-view" hidden>
+      <p class="res-nota">Datos guardados del experimento: 15 instancias, 60 ejecuciones. Promedios por combinación.</p>
+      <div class="res-card"><div class="met-head"><svg class="ico" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="8" r="2.6"/><circle cx="10" cy="18" r="2.6"/><path d="M8.2 7.2l7.6 0.8M7.4 8.4l1.9 7.4"/></svg><h3>Nodos expandidos</h3></div><p class="met-desc">Estados que la búsqueda revisa. Menos nodos significa que la heurística orientó mejor.</p><div id="resNodos"></div></div>
+      <div class="res-card"><div class="met-head"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.6 1.8M9.5 2.5h5"/></svg><h3>Tiempo</h3></div><p class="met-desc">Segundos que tarda la búsqueda en encontrar la solución.</p><div id="resTiempo"></div></div>
+      <div class="res-card"><div class="met-head"><svg class="ico" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></svg><h3>Memoria</h3></div><p class="met-desc">KiB usados en el momento de mayor consumo. Medida con tracemalloc, solo Python.</p><div id="resMemoria"></div></div>
+      <div class="res-card"><div class="met-head"><h3>Resultados por instancia</h3></div>
+        <div class="res-filtros" id="resFiltros"></div>
+        <div class="res-tabla"><table>
+          <thead><tr><th>Instancia</th><th>Combinación</th><th class="opc">Mov.</th><th>Nodos</th><th>Tiempo</th><th class="opc">Memoria</th></tr></thead>
+          <tbody id="resInstancias"></tbody>
+        </table></div>
+      </div>
+    </div>
+    <div id="sesionView" class="res-view" hidden>
+      <div class="ses-acciones">
+        <button type="button" class="ses-btn" id="sesExportar">Exportar CSV</button>
+        <button type="button" class="ses-btn" id="sesLimpiar">Limpiar</button>
+      </div>
+      <p class="ses-aviso">Las ejecuciones se guardan en este navegador y siguen disponibles al recargar la página.</p>
+      <div class="res-card" id="sesResumenCard"><div class="met-head"><h3>Promedio por combinación</h3></div>
+        <p class="met-desc">Cada barra es proporcional al máximo de su medición. Memoria (estados) cuenta los estados guardados en el pico de la búsqueda: es un conteo, no bytes.</p>
+        <div id="sesResumen"></div>
+      </div>
+      <div class="res-card"><div class="met-head"><h3>Ejecuciones</h3></div>
+        <div id="sesVacio" class="ses-vacio">Aún no has resuelto ningún tablero. Mezcla y pulsa Resolver.</div>
+        <div class="res-tabla" id="sesTablaWrap" hidden><table>
+          <thead><tr><th class="opc">#</th><th>Combinación</th><th class="opc">Mov.</th><th>Nodos</th><th>Memoria (estados)</th><th>Tiempo</th></tr></thead>
+          <tbody id="sesFilas"></tbody>
+        </table></div>
+      </div>
+    </div>
     </nav>
   </aside>
 
@@ -217,27 +253,32 @@
       <span id="progressPct" class="progress-pct">0%</span>
     </div>
 
-    <div class="controls-primary anim-enter">
+    <div class="controls-mezclar anim-enter">
       <button id="shuffleBtn" class="secondary">Mezclar</button>
+    </div>
+
+    <div class="controls-resolver anim-enter">
+      <select id="heuristicSelect" hidden aria-hidden="true">
+        <option value="manhattan" selected>Manhattan</option>
+        <option value="mal_colocadas">Fichas mal colocadas</option>
+      </select>
+      <div class="htoggle" role="group" aria-label="Heurística de búsqueda">
+        <button type="button" class="htoggle-btn" data-valor="manhattan" aria-pressed="true">Manhattan</button>
+        <button type="button" class="htoggle-btn" data-valor="mal_colocadas" aria-pressed="false">Fichas mal colocadas</button>
+      </div>
       <button id="solveAStarBtn">Resolver con A*</button>
       <button id="solveIdaBtn" class="ida">Resolver con IDA*</button>
+      <button id="cancelarBtn" class="secondary cancelar" hidden>Cancelar cálculo</button>
     </div>
 
     <div class="controls-playback anim-enter">
-      <button id="prevBtn" class="secondary">Anterior</button>
       <span id="stepInfo">Paso 1 / 1</span>
-      <button id="nextBtn" class="secondary">Siguiente</button>
+      <button id="prevBtn" class="secondary">Anterior</button>
       <button id="playBtn" class="secondary">Reproducir</button>
+      <button id="nextBtn" class="secondary">Siguiente</button>
     </div>
 
     <div class="controls-secondary anim-enter">
-      <label class="heuristic-picker">
-        Heurística
-        <select id="heuristicSelect" class="heuristic-select" aria-label="Heurística de búsqueda">
-          <option value="manhattan" selected>Manhattan</option>
-          <option value="mal_colocadas">Fichas mal colocadas</option>
-        </select>
-      </label>
       <label class="file-btn">
         Cargar solucion.json
         <input id="jsonInput" type="file" accept=".json,application/json" />
@@ -602,10 +643,13 @@
       dom.solveAStarBtn.disabled = true;
       dom.solveIdaBtn.disabled = true;
       heuristicaElegida.disabled = true;
+      window.__solverCtl = new AbortController();
+      document.getElementById("cancelarBtn").hidden = false;
       pulseText(dom.status, `Calculando con ${algoName} (${nombreHeuristica}) en Python...`);
 
       try {
         const response = await fetch("/api/resolver", {
+          signal: window.__solverCtl.signal,
           method: "POST",
           headers: {
             "Content-Type": "application/json"
@@ -637,9 +681,13 @@
 
         pulseText(dom.status, `${algoName} (${nombreHeuristica}): ${moves} movimientos · ${expanded} nodos explorados${elapsed}.`);
         renderBoard({ animateBoard: true });
+        window.dispatchEvent(new CustomEvent("resuelto", { detail: {
+          algoritmo: algoName, heuristica: heuristicaElegida.value,
+          cantidad_movimientos: moves, expandidos: expanded,
+          estados_pico: result.estados_pico ?? 0, tiempo_segundos: result.tiempo_segundos ?? 0 } }));
         showToast("success", `${algoName}: ${moves} pasos`);
       } catch (error) {
-        const message = error && error.message ? error.message : "Error de conexión con Python.";
+        const message = error && error.name === "AbortError" ? "Cálculo cancelado." : (error && error.message ? error.message : "Error de conexión con Python.");
         pulseText(dom.status, `${algoName} (${nombreHeuristica}): ${message}`);
         showToast("error", `Error en ${algoName}`);
       } finally {
@@ -647,6 +695,8 @@
         dom.solveAStarBtn.disabled = false;
         dom.solveIdaBtn.disabled = false;
         heuristicaElegida.disabled = false;
+        document.getElementById("cancelarBtn").hidden = true;
+        window.__solverCtl = null;
       }
     }
   </script>
@@ -1945,6 +1995,246 @@
       45% { box-shadow: 0 20px 44px rgba(0, 0, 0, 0.48), 0 0 28px rgba(52, 211, 153, 0.32); }
       100% { box-shadow: 0 18px 38px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
     }
-  </style>
+  
+  [hidden] { display: none !important; }
+  .drawer-panel { width: min(94vw, 400px) !important; }
+  .seg { display: flex; gap: 8px; padding: 0 2px 4px; }
+  .seg-btn {
+    flex: 1; min-width: 0; padding: 10px 6px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--muted); font: inherit; font-weight: 600; font-size: 12.5px; cursor: pointer;
+  }
+  .seg-btn[aria-pressed="true"] { color: var(--text); background: var(--surface-alt); border-color: var(--astar); }
+  .res-view { padding: 0 0 12px; }
+  .res-nota { color: var(--muted); font-size: 12px; margin: 0 0 12px; }
+  .res-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 12px; margin-bottom: 14px; }
+  .met-head { display: flex; align-items: center; gap: 8px; margin: 0 0 2px; }
+  .met-head h3 { margin: 0; font-size: 14px; }
+  .met-desc { font-size: 11.5px; color: var(--muted); margin: 0 0 12px; line-height: 1.35; }
+  .ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: #93c5fd; }
+  .ico.ida-ico { color: #5eead4; }
+  .met-sub { font-size: 12px; font-weight: 600; color: var(--text); margin: 0 0 6px; }
+  .met-row { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 12px; }
+  .met-row .res-barra { height: 9px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; }
+  .met-row .res-relleno { height: 100%; border-radius: 999px; }
+  .res-relleno.astar { background: var(--astar); }
+  .res-relleno.ida { background: var(--ida); }
+  .met-row .val { color: var(--muted); white-space: nowrap; min-width: 84px; text-align: right; }
+  .res-fila { margin-bottom: 10px; }
+  .res-etiqueta { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; margin-bottom: 4px; }
+  .res-etiqueta span:last-child { color: var(--muted); white-space: nowrap; }
+  .res-barra { height: 10px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; }
+  .res-filtros { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .res-filtros button, .ses-btn {
+    padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface-alt); color: var(--muted); font: inherit; font-size: 12px; cursor: pointer;
+  }
+  .res-filtros button[aria-pressed="true"] { color: var(--text); border-color: var(--moved); }
+  .ses-acciones { display: flex; gap: 8px; justify-content: flex-end; margin: 0 0 12px; flex-wrap: wrap; }
+  .res-tabla { overflow-x: auto; }
+  .res-tabla table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .res-tabla th, .res-tabla td { padding: 8px 5px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+  .res-tabla th:first-child, .res-tabla td:first-child { text-align: left; }
+  .res-tabla th { color: var(--muted); font-weight: 600; }
+  @media (max-width: 420px) { .opc { display: none; } }
+  .ses-vacio { color: var(--muted); font-size: 13px; text-align: center; padding: 18px 8px; }
+  .ses-aviso { color: var(--muted); font-size: 11.5px; margin: 0 0 10px; }
+  .etq-astar { color: #93c5fd; font-weight: 600; }
+  .etq-ida { color: #5eead4; font-weight: 600; }
+  .controls-resolver > button.cancelar { border-color: var(--err-soft); }
+
+  /* ---- Distribución de controles ---- */
+  .controls-mezclar { display: flex; justify-content: center; width: 100%; }
+  .controls-mezclar button { min-width: 50%; }
+  .controls-resolver { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; width: 100%; }
+  .controls-resolver > button { width: 100%; }
+  .controls-resolver > button.cancelar { grid-column: 1 / -1; }
+  .htoggle {
+    grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px;
+    border-radius: 14px; background: rgba(22, 32, 51, 0.88); border: 1px solid var(--border);
+  }
+  .htoggle-btn {
+    padding: 9px 8px; border-radius: 10px; border: 1px solid transparent; background: transparent;
+    color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .htoggle-btn[aria-pressed="true"] { background: var(--surface-alt); color: var(--text); border-color: var(--astar); }
+  .htoggle-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .controls-playback { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; width: 100%; }
+  .controls-playback > button { width: 100%; }
+  .controls-playback #stepInfo { grid-column: 1 / -1; text-align: center; }
+  .controls-secondary { display: flex; justify-content: center; width: 100%; }
+</style>
+
+<script>
+(function () {
+  let RESULTADOS = { resumen: [], instancias: [] };
+  const NOMBRE = { "A*|manhattan": "A* · Manhattan", "A*|mal_colocadas": "A* · Fichas mal colocadas",
+                   "IDA*|manhattan": "IDA* · Manhattan", "IDA*|mal_colocadas": "IDA* · Fichas mal colocadas" };
+  const clase = alg => (alg === "A*" ? "astar" : "ida");
+  const fmt = (n, d) => n.toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const etiquetaHeu = h => (h === "manhattan" ? "Manh." : "Fichas");
+  const ICONO = {
+    nodos: `<svg class="ico" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="8" r="2.6"/><circle cx="10" cy="18" r="2.6"/><path d="M8.2 7.2l7.6 0.8M7.4 8.4l1.9 7.4"/></svg>`,
+    tiempo: `<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.6 1.8M9.5 2.5h5"/></svg>`,
+    memoria: `<svg class="ico" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></svg>`
+  };
+  const conIcono = (ico, alg) => ico.replace('class="ico"', 'class="ico ' + (alg === "A*" ? "" : "ida-ico") + '"');
+
+  /* ---- Progreso y cancelación ---- */
+  window.addEventListener("progreso", ev => {
+    const st = document.getElementById("status");
+    if (st) st.textContent = "Calculando… " + fmt(ev.detail.nodos, 0) + " nodos explorados";
+  });
+  const btnCancelar = document.getElementById("cancelarBtn");
+  if (btnCancelar) btnCancelar.addEventListener("click", () => window.__solverCtl && window.__solverCtl.abort());
+
+  /* ---- Selector de heurística con dos botones ---- */
+  const sel = document.getElementById("heuristicSelect");
+  const botonesH = [...document.querySelectorAll(".htoggle-btn")];
+  function pintarHeuristica() {
+    botonesH.forEach(b => {
+      b.setAttribute("aria-pressed", String(b.dataset.valor === sel.value));
+      b.disabled = sel.disabled;
+    });
+  }
+  botonesH.forEach(b => b.addEventListener("click", () => {
+    if (sel.disabled) return;
+    sel.value = b.dataset.valor;
+    pintarHeuristica();
+  }));
+  new MutationObserver(pintarHeuristica).observe(sel, { attributes: true, attributeFilter: ["disabled"] });
+  pintarHeuristica();
+
+  /* ---- Experimento (datos guardados) ---- */
+  function barrasExperimento(id, campo, dec, unidad, icono) {
+    const cont = document.getElementById(id);
+    const maximo = Math.max(...RESULTADOS.resumen.map(r => r[campo]));
+    cont.innerHTML = RESULTADOS.resumen.map(r => `
+      <div class="met-row">
+        ${conIcono(ICONO[icono], r.alg)}
+        <div class="res-barra"><div class="res-relleno ${clase(r.alg)}" style="width:${((r[campo] / maximo) * 100).toFixed(1)}%"></div></div>
+        <span class="val">${fmt(r[campo], dec)} ${unidad}</span>
+      </div>
+      <p class="met-desc" style="margin:-4px 0 12px 26px">${NOMBRE[r.alg + "|" + r.heu]}</p>`).join("");
+  }
+  function instancias(nivel) {
+    const filas = RESULTADOS.instancias.filter(i => !nivel || String(i.nivel) === nivel);
+    document.getElementById("resInstancias").innerHTML = filas.map(i => `
+      <tr><td>${i.id}</td><td><span class="${clase(i.alg)}">${i.alg}</span> ${etiquetaHeu(i.heu)}</td>
+      <td class="opc">${i.mov}</td><td>${fmt(i.nodos, 0)}</td><td>${fmt(i.tiempo, 4)} s</td><td class="opc">${fmt(i.mem, 1)} KiB</td></tr>`).join("");
+  }
+  function filtros() {
+    const niveles = [...new Set(RESULTADOS.instancias.map(i => i.nivel))];
+    const cont = document.getElementById("resFiltros");
+    const etiquetas = [["", "Todas"], ...niveles.map(n => [String(n), "Mezcla " + n])];
+    cont.innerHTML = etiquetas.map(([v, t], k) => `<button type="button" data-nivel="${v}" aria-pressed="${k === 0}">${t}</button>`).join("");
+    cont.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      cont.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", "false"));
+      b.setAttribute("aria-pressed", "true");
+      instancias(b.dataset.nivel);
+    }));
+  }
+
+  /* ---- Sesión en vivo (se guarda en localStorage) ---- */
+  const CLAVE = "8puzzle-sesion-v1";
+  let sesion = [];
+  try {
+    const guardado = JSON.parse(localStorage.getItem(CLAVE) || "[]");
+    if (Array.isArray(guardado)) sesion = guardado;
+  } catch (e) { sesion = []; }
+  function guardarSesion() {
+    try { localStorage.setItem(CLAVE, JSON.stringify(sesion)); } catch (e) { /* almacenamiento no disponible */ }
+  }
+  function renderSesion() {
+    const vacio = sesion.length === 0;
+    document.getElementById("sesVacio").hidden = !vacio;
+    document.getElementById("sesTablaWrap").hidden = vacio;
+    document.getElementById("sesResumenCard").hidden = vacio;
+    if (vacio) return;
+
+    const grupos = new Map();
+    sesion.forEach(e => {
+      const k = e.alg + "|" + e.heu;
+      if (!grupos.has(k)) grupos.set(k, { alg: e.alg, heu: e.heu, n: 0, nodos: 0, tiempo: 0, pico: 0 });
+      const g = grupos.get(k);
+      g.n++; g.nodos += e.nodos; g.tiempo += e.tiempo; g.pico += e.pico;
+    });
+    const lista = [...grupos.values()].map(g => ({ ...g, nodos: g.nodos / g.n, tiempo: g.tiempo / g.n, pico: g.pico / g.n }));
+    const maximo = campo => Math.max(...lista.map(g => g[campo]), 1e-9);
+    const mNodos = maximo("nodos"), mTiempo = maximo("tiempo"), mPico = maximo("pico");
+    const fila = (icono, valor, porcentaje, color) => `
+      <div class="met-row">
+        ${icono}
+        <div class="res-barra"><div class="res-relleno ${color}" style="width:${porcentaje.toFixed(1)}%"></div></div>
+        <span class="val">${valor}</span>
+      </div>`;
+    document.getElementById("sesResumen").innerHTML = lista.map(g => `
+      <div style="margin-bottom:16px">
+        <p class="met-sub">${NOMBRE[g.alg + "|" + g.heu]} <span class="met-desc" style="display:inline;margin:0">· ${g.n} ${g.n === 1 ? "ejecución" : "ejecuciones"}</span></p>
+        ${fila(conIcono(ICONO.nodos, g.alg), fmt(g.nodos, 0) + " nodos", (g.nodos / mNodos) * 100, clase(g.alg))}
+        ${fila(conIcono(ICONO.tiempo, g.alg), fmt(g.tiempo, 4) + " s", (g.tiempo / mTiempo) * 100, clase(g.alg))}
+        ${fila(conIcono(ICONO.memoria, g.alg), fmt(g.pico, 0) + " estados", (g.pico / mPico) * 100, clase(g.alg))}
+      </div>`).join("");
+
+    document.getElementById("sesFilas").innerHTML = sesion.map((e, k) => `
+      <tr><td class="opc">${sesion.length - k}</td><td><span class="${clase(e.alg)}">${e.alg}</span> ${etiquetaHeu(e.heu)}</td>
+      <td class="opc">${e.mov}</td><td>${fmt(e.nodos, 0)}</td><td>${fmt(e.pico, 0)}</td><td>${fmt(e.tiempo, 4)} s</td></tr>`).reverse().join("");
+  }
+  window.addEventListener("resuelto", ev => {
+    const d = ev.detail;
+    sesion.push({ alg: d.algoritmo, heu: d.heuristica, mov: d.cantidad_movimientos,
+                  nodos: d.expandidos, pico: d.estados_pico, tiempo: d.tiempo_segundos });
+    guardarSesion();
+    renderSesion();
+  });
+  document.getElementById("sesLimpiar").addEventListener("click", () => {
+    sesion.length = 0; guardarSesion(); renderSesion();
+  });
+  document.getElementById("sesExportar").addEventListener("click", () => {
+    if (!sesion.length) return;
+    const cabecera = "n,algoritmo,heuristica,movimientos,nodos,memoria_estados_pico,tiempo_segundos";
+    const filas = sesion.map((e, k) => [k + 1, e.alg, e.heu, e.mov, e.nodos, e.pico, e.tiempo].join(","));
+    const blob = new Blob([[cabecera, ...filas].join("\n")], { type: "text/csv" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "sesion_8puzzle.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  /* ---- Pestañas del panel ---- */
+  const segControl = document.getElementById("segControl");
+  const lista = document.getElementById("drawerList");
+  const vistaRes = document.getElementById("resultadosView");
+  const vistaSes = document.getElementById("sesionView");
+  const subtitulo = document.querySelector(".drawer-subtitle");
+  const subtituloOriginal = subtitulo ? subtitulo.textContent : "";
+  const textos = { tableros: subtituloOriginal, resultados: "Resultados del experimento", sesion: "Estadísticas de esta sesión" };
+  segControl.querySelectorAll(".seg-btn").forEach(b => b.addEventListener("click", () => {
+    const v = b.dataset.vista;
+    segControl.querySelectorAll(".seg-btn").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    lista.hidden = v !== "tableros";
+    vistaRes.hidden = v !== "resultados";
+    vistaSes.hidden = v !== "sesion";
+    if (subtitulo) subtitulo.textContent = textos[v];
+  }));
+
+  renderSesion();
+  fetch("/api/resultados")
+    .then(r => { if (!r.ok) throw new Error("sin datos"); return r.json(); })
+    .then(datos => {
+      RESULTADOS = datos;
+      barrasExperimento("resNodos", "nodos", 0, "nodos", "nodos");
+      barrasExperimento("resTiempo", "tiempo", 4, "s", "tiempo");
+      barrasExperimento("resMemoria", "mem", 1, "KiB", "memoria");
+      filtros();
+      instancias("");
+    })
+    .catch(() => {
+      document.getElementById("resNodos").textContent = "No se pudieron cargar los resultados del experimento.";
+    });
+})();
+</script>
 </body>
 </html>

@@ -68,9 +68,19 @@ La primera vez, Windows Defender Firewall pedirá permiso. Permite el acceso en 
 
 > La aplicación no tiene autenticación. Úsala solo en una red de confianza.
 
+El cálculo ocurre en la PC, dentro del servidor de Python. Si cancelas, la interfaz deja de esperar, pero el servidor termina la búsqueda que ya empezó.
+
 ## Aplicación web
 
-La interfaz permite mezclar el tablero, moverlo manualmente, cargar una configuración personalizada y resolverla con A\* o IDA\*. El selector **Heurística** permite elegir Manhattan o fichas mal colocadas.
+Puedes mezclar el tablero, moverlo a mano, cargar una configuración propia y resolverla con A\* o IDA\*. Los botones **Manhattan** y **Fichas mal colocadas** eligen la heurística, y **Cancelar cálculo** detiene la espera mientras se resuelve.
+
+El panel ☰ tiene tres vistas:
+
+- **Tableros:** ejemplos por nivel de dificultad. Cada nivel usa tableros cuya solución óptima tiene el número de movimientos indicado.
+- **Experimento:** los datos guardados de las 15 instancias y las 60 ejecuciones.
+- **En vivo:** las ejecuciones de la sesión, con promedios por combinación. Se conservan al recargar la página, en este mismo navegador, y puedes exportarlas a CSV.
+
+La memoria en vivo es el número de estados guardados en el momento de mayor consumo. Es un conteo, no bytes, así que no se compara directamente con los KiB del experimento.
 
 ## Organización del proyecto
 
@@ -91,7 +101,7 @@ La interfaz permite mezclar el tablero, moverlo manualmente, cargar una configur
 
 ## Pruebas y experimentos
 
-Para ejecutar las pruebas desde la raíz del proyecto:
+Las pruebas cubren los algoritmos, las heurísticas, la resolubilidad de los tableros y la API. Para ejecutarlas desde la raíz del proyecto:
 
 ```bash
 python -m unittest discover -s tests -v

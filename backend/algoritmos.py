@@ -3,6 +3,12 @@ import heapq
 from itertools import count
 
 
+def _registrar(estadisticas, pico):
+    """Guarda el máximo de estados en memoria a la vez, si el llamador lo pidió."""
+    if estadisticas is not None:
+        estadisticas["estados_pico"] = pico
+
+
 def vecinos(estado):
     """Devuelve los movimientos legales desde un estado."""
     # La ficha vacía (0) es la que se desplaza para generar los vecinos.
@@ -39,12 +45,13 @@ def reconstruir(padres, estado):
     return camino[::-1]
 
 
-def a_estrella(inicial, heuristica):
+def a_estrella(inicial, heuristica, estadisticas=None):
     """Resuelve el tablero con A*."""
     objetivo = (1, 2, 3, 4, 5, 6, 7, 8, 0)
 
     # Si el tablero ya está resuelto, no hace falta buscar movimientos.
     if inicial == objetivo:
+        _registrar(estadisticas, 0)
         return [], 0
 
     # La cola prioriza el menor valor f(n) = g(n) + h(n).
@@ -58,8 +65,10 @@ def a_estrella(inicial, heuristica):
     # Registra de qué estado venimos y qué movimiento se hizo.
     padres = {}
     expandidos = 0
+    pico = 1
 
     while frontera:
+        pico = max(pico, len(costos))
         # Se extrae de la frontera el estado con menor prioridad.
         _, costo, _, actual = heapq.heappop(frontera)
 
@@ -69,6 +78,7 @@ def a_estrella(inicial, heuristica):
 
         # Al llegar al objetivo, se reconstruye la secuencia de movimientos.
         if actual == objetivo:
+            _registrar(estadisticas, pico)
             return reconstruir(padres, actual), expandidos
 
         # Expandir un estado significa generar y evaluar sus vecinos.
@@ -89,20 +99,23 @@ def a_estrella(inicial, heuristica):
                 )
 
     # La frontera vacía indica que no se encontró una solución.
+    _registrar(estadisticas, pico)
     return None, expandidos
 
 
-def ida_estrella(inicial, heuristica):
+def ida_estrella(inicial, heuristica, estadisticas=None):
     """Resuelve el tablero con IDA*."""
     objetivo = (1, 2, 3, 4, 5, 6, 7, 8, 0)
 
     # Comprueba primero si el tablero ya está resuelto.
     if inicial == objetivo:
+        _registrar(estadisticas, 0)
         return [], 0
 
     # El primer umbral comienza con la estimación heurística del estado inicial.
     limite = heuristica(inicial)
     expandidos = 0
+    pico = 1
 
     # Almacena la ruta actual durante la búsqueda en profundidad.
     camino = []
@@ -111,7 +124,7 @@ def ida_estrella(inicial, heuristica):
     visitados = set()
 
     def buscar(actual, costo, limite_actual, anterior):
-        nonlocal expandidos
+        nonlocal expandidos, pico
 
         # f(n) suma el costo acumulado y la estimación hasta el objetivo.
         estimado = costo + heuristica(actual)
@@ -135,6 +148,7 @@ def ida_estrella(inicial, heuristica):
 
             # Añade el vecino a la ruta y continúa la búsqueda en profundidad.
             visitados.add(siguiente)
+            pico = max(pico, len(visitados))
             camino.append(movimiento)
             resultado = buscar(siguiente, costo + 1, limite_actual, actual)
 
@@ -158,10 +172,12 @@ def ida_estrella(inicial, heuristica):
         resultado = buscar(inicial, 0, limite, None)
 
         if resultado is True:
+            _registrar(estadisticas, pico)
             return camino.copy(), expandidos
 
         # Si ninguna rama propone un límite mayor, no hay solución alcanzable.
         if resultado == float("inf"):
+            _registrar(estadisticas, pico)
             return None, expandidos
 
         # IDA* aumenta el umbral al menor costo que excedió el límite anterior.

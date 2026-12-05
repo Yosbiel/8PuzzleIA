@@ -3,6 +3,8 @@ import sys
 import time
 from pathlib import Path
 
+import csv
+
 from flask import Flask, jsonify, render_template, request
 
 if getattr(sys, "frozen", False):
@@ -47,8 +49,9 @@ def resolver():
         return jsonify({"error": "Algoritmo o heurística no válidos."}), 400
 
     inicio = time.perf_counter()
+    estadisticas = {}
     movimientos, expandidos = funciones[nombre_algoritmo](
-        estado, heuristicas[nombre_heuristica]
+        estado, heuristicas[nombre_heuristica], estadisticas
     )
     duracion = time.perf_counter() - inicio
     if movimientos is None:
@@ -57,7 +60,37 @@ def resolver():
         "movimientos": movimientos,
         "cantidad_movimientos": len(movimientos),
         "expandidos": expandidos,
+        "estados_pico": estadisticas.get("estados_pico", 0),
         "tiempo_segundos": round(duracion, 8),
+    })
+
+
+def _leer_csv(ruta):
+    with open(ruta, encoding="utf-8", newline="") as archivo:
+        return list(csv.DictReader(archivo))
+
+
+@app.get("/api/resultados")
+def resultados():
+    """Datos guardados del experimento, para la pestaña Experimento."""
+    carpeta = RAIZ / "resultados"
+    try:
+        resumen = _leer_csv(carpeta / "resumen_experimental.csv")
+        instancias = _leer_csv(carpeta / "resultados_experimentales.csv")
+    except FileNotFoundError:
+        return jsonify({"error": "No se encontraron los resultados del experimento."}), 404
+
+    return jsonify({
+        "resumen": [{
+            "alg": r["algoritmo"], "heu": r["heuristica"],
+            "tiempo": float(r["tiempo_promedio"]), "nodos": float(r["expansiones_promedio"]),
+            "mov": float(r["movimientos_promedio"]), "mem": float(r["memoria_pico_promedio_kib"]),
+        } for r in resumen],
+        "instancias": [{
+            "id": r["id"], "nivel": int(r["nivel"]), "alg": r["algoritmo"], "heu": r["heuristica"],
+            "mov": int(r["movimientos"]), "nodos": int(r["expandidos"]),
+            "tiempo": float(r["tiempo_segundos"]), "mem": float(r["memoria_pico_kib"]),
+        } for r in instancias],
     })
 
 

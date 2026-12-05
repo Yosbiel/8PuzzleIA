@@ -117,10 +117,6 @@ python backend/analisis.py               # Genera el resumen de resultados.
 
 Los resultados se guardan en `resultados/`.
 
-## Compilación automatizada
-
-El workflow se ejecuta al subir cambios a `main` o manualmente. Primero corre las pruebas y, si pasan, genera el ejecutable de Windows como artefacto descargable, que se conserva 7 días.
-
 ---
 
 <div align="center">

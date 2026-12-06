@@ -74,6 +74,8 @@ El cálculo ocurre en la PC, dentro del servidor de Python. Si cancelas, la inte
 
 Puedes mezclar el tablero y armarlo tocando las fichas que están junto al hueco. Si una ficha no puede moverse, se marca en rojo. Al armar el tablero en su orden, las fichas parpadean en verde y el contador muestra los movimientos que usaste. **Reiniciar** vuelve al tablero mezclado. También puedes resolverlo con A\* o IDA\*. Los botones **Manhattan** y **Fichas mal colocadas** eligen la heurística, y **Cancelar cálculo** detiene la espera mientras se resuelve.
 
+En una PC, el botón **Mostrar en vivo** (junto a Mezclar y Reiniciar) abre el panel de estadísticas a la derecha del tablero, sin tapar nada. En el teléfono, la barra de abajo permite cambiar entre las vistas.
+
 El panel ☰ tiene tres vistas:
 
 - **Tableros:** ejemplos por nivel de dificultad. Cada nivel usa tableros cuya solución óptima tiene el número de movimientos indicado.

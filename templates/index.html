@@ -163,6 +163,7 @@
       return { movedTile, prevPos, nextPos, dr, dc, dirLabel };
     }
   </script>
+
 </head>
 <body>
   <!-- Aviso emergente toast -->
@@ -221,6 +222,7 @@
         <button type="button" class="ses-btn" id="sesExportar">Exportar CSV</button>
         <button type="button" class="ses-btn" id="sesLimpiar">Limpiar</button>
       </div>
+      <div id="sesCalculando" class="ses-calc" hidden><span class="dot"></span>Calculando…</div>
       <p class="ses-aviso">Las ejecuciones se guardan en este navegador y siguen disponibles al recargar la página.</p>
       <div class="res-card" id="sesResumenCard"><div class="met-head"><h3>Promedio por combinación</h3></div>
         <p class="met-desc">Cada barra es proporcional al máximo de su medición. Memoria (estados) cuenta los estados guardados en el pico de la búsqueda: es un conteo, no bytes.</p>
@@ -243,8 +245,17 @@
     <div id="status" class="meta">Listo para mezclar o resolver</div>
   </header>
 
-  <main class="main-stage">
+  <div class="app-row">
+<main class="main-stage">
     <div id="grid" class="grid" aria-label="Tablero de 8-puzzle"></div>
+    <div class="mando anim-enter">
+      <span id="stepInfo" class="lcd">Paso 1 / 1</span>
+      <div class="mando-botones">
+        <button id="prevBtn" class="rbtn rbtn-prev" type="button" aria-label="Anterior" title="Anterior"></button>
+        <button id="playBtn" class="rbtn rbtn-play" type="button" aria-label="Reproducir" title="Reproducir"></button>
+        <button id="nextBtn" class="rbtn rbtn-next" type="button" aria-label="Siguiente" title="Siguiente"></button>
+      </div>
+    </div>
 
     <div class="progress-wrap anim-enter" aria-label="Progreso de pasos">
       <div class="progress-track">
@@ -256,6 +267,7 @@
     <div class="controls-mezclar anim-enter">
       <button id="shuffleBtn" class="secondary">Mezclar</button>
       <button id="reiniciarBtn" class="secondary" disabled>Reiniciar</button>
+      <button type="button" id="toggleVivo" class="vivo-toggle" aria-pressed="false">Mostrar en vivo</button>
       <span id="contadorMov" class="contador">Movimientos: 0</span>
     </div>
 
@@ -273,14 +285,10 @@
       <button id="cancelarBtn" class="secondary cancelar" hidden>Cancelar cálculo</button>
     </div>
 
-    <div class="controls-playback anim-enter">
-      <span id="stepInfo">Paso 1 / 1</span>
-      <button id="prevBtn" class="secondary">Anterior</button>
-      <button id="playBtn" class="secondary">Reproducir</button>
-      <button id="nextBtn" class="secondary">Siguiente</button>
-    </div>
-
+    
   </main>
+<aside id="vivoCol" class="vivo-col" aria-label="En vivo"></aside>
+</div>
 
   <!-- Modal explicativo y pie de pagina -->
   <div id="infoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -305,7 +313,12 @@
     <div>Yosbiel Alejandro Díaz Cala</div>
     <div>Ingeniería Informática · 3.er año · Inteligencia Artificial</div>
   </footer>
-  <script>
+  <nav class="tabbar" aria-label="Secciones">
+  <button type="button" data-tab="tableros">Tableros</button>
+  <button type="button" data-tab="resultados">Experimento</button>
+  <button type="button" data-tab="sesion">En vivo</button>
+</nav>
+<script>
     // Mensajes toast, reproduccion y animacion de mezcla
     let timer = null;
     let toastTimer = null;
@@ -2105,6 +2118,8 @@
   .controls-playback > button { width: 100%; }
   .controls-playback #stepInfo { grid-column: 1 / -1; text-align: center; }
   .controls-secondary { display: flex; justify-content: center; width: 100%; }
+  .tile.movable { cursor: pointer; }
+  .tile.movable:active { transform: scale(0.96); }
   @keyframes parpadeoMeta {
     0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
     50% { box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.9); }
@@ -2119,8 +2134,79 @@
   .controls-mezclar > button { flex: 1 1 0; min-width: 0; }
   .contador { width: 100%; text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); }
   #reiniciarBtn:disabled { opacity: 0.5; cursor: not-allowed; }
-  .tile.movable { cursor: pointer; }
-  .tile.movable:active { transform: scale(0.96); }
+
+  /* ---- Diseño por pantallas ---- */
+  .vivo-toggle { display: none; padding: 8px 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .vivo-toggle[aria-pressed="true"] { color: var(--text); border-color: var(--astar); }
+  .app-row { display: flex; flex: 1; min-height: 0; width: 100%; justify-content: center; }
+  .vivo-col { display: none; }
+  .mando { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 440px; }
+  .lcd { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; font-size: 15px; letter-spacing: 1px;
+    color: #86efac; background: #07130d; border: 1px solid #14532d; border-radius: 8px; padding: 5px 16px; min-width: 130px; text-align: center;
+    box-shadow: inset 0 0 10px rgba(34,197,94,0.15); }
+  .mando-botones { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 14px; width: 100%; }
+  .mando-botones .rbtn { flex: 0 0 auto; margin: 0; padding: 0; min-width: 0; max-width: none; }
+  .rbtn { width: 46px; height: 46px; font-size: 0; color: transparent; border-radius: 50%; border: none; cursor: pointer; position: relative;
+    background: radial-gradient(circle at 35% 30%, #3b4f70, #1e2d47 70%); color: #fff;
+    box-shadow: 0 6px 0 #0b1322, 0 10px 18px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.12);
+    transition: transform 0.08s, box-shadow 0.08s, filter 0.2s; -webkit-tap-highlight-color: transparent; }
+  .rbtn:hover:not(:disabled) { filter: brightness(1.15); }
+  .rbtn:active:not(:disabled) { transform: translateY(4px) scale(0.96); box-shadow: 0 2px 0 #0b1322, inset 0 3px 6px rgba(0,0,0,0.4); }
+  .rbtn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .rbtn-play { width: 54px; height: 54px; background: radial-gradient(circle at 35% 30%, #5eead4, #0d9488 70%); box-shadow: 0 6px 0 #064e3b, 0 10px 20px rgba(20,184,166,0.35), inset 0 1px 0 rgba(255,255,255,0.25); }
+  .rbtn-play.playing { animation: latido 1.2s ease-in-out infinite; }
+  @keyframes latido { 0%,100% { box-shadow: 0 6px 0 #064e3b, 0 0 0 0 rgba(20,184,166,0.5); } 50% { box-shadow: 0 6px 0 #064e3b, 0 0 0 12px rgba(20,184,166,0); } }
+  .rbtn::before { content: ""; position: absolute; inset: 0; margin: auto; width: 22px; height: 22px; background: #fff;
+    -webkit-mask: var(--icono) center / contain no-repeat; mask: var(--icono) center / contain no-repeat; }
+  .rbtn-prev { --icono: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 5h2v14H6zM19 5v14L9 12z'/%3E%3C/svg%3E"); }
+  .rbtn-next { --icono: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16 5h2v14h-2zM5 5v14l10-7z'/%3E%3C/svg%3E"); }
+  .rbtn-play { --icono: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z'/%3E%3C/svg%3E"); }
+  .rbtn-play.playing { --icono: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 5h4v14H6zM14 5h4v14h-4z'/%3E%3C/svg%3E"); }
+  .res-relleno { transition: width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .ses-calc { display: flex; align-items: center; gap: 8px; color: #5eead4; font-size: 13px; font-weight: 600; margin: 0 0 10px; }
+  .ses-calc .dot { width: 9px; height: 9px; border-radius: 50%; background: #14b8a6; animation: pulsoPunto 1s ease-in-out infinite; }
+  @keyframes pulsoPunto { 0%,100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.1); } }
+  .fila-nueva td { animation: resaltar 1.4s ease-out; }
+  @keyframes resaltar { 0% { background: rgba(20,184,166,0.35); } 100% { background: transparent; } }
+  .tabbar { display: none; }
+
+  /* ---- Pantallas grandes (PC): tablero y En vivo lado a lado ---- */
+  @media (min-width: 900px) {
+    html, body { height: 100%; overflow: hidden; }
+    body { min-height: 0; height: 100vh; justify-content: flex-start; padding-bottom: 12px; box-sizing: border-box; }
+    .header { margin-top: 12px; }
+    .app-row { display: flex; align-items: center; justify-content: center; gap: 0; width: 100%; padding: 0 24px; box-sizing: border-box;
+      min-height: 0; flex: 1; }
+    body.vivo-on .app-row { gap: 28px; }
+    .main-stage { width: 440px; max-width: 440px; height: auto; flex: 0 0 440px; justify-content: center; }
+    .vivo-col { display: block; flex: 0 0 0; width: 0; overflow: hidden; min-height: 0; max-height: 100%;
+      transition: flex-basis 0.45s ease, width 0.45s ease; }
+    body.vivo-on .vivo-col { flex: 0 0 340px; width: 340px; }
+    .vivo-col > .res-view { width: 340px; max-height: 100%; overflow-y: auto; }
+    .vivo-toggle { display: inline-flex; }
+    .seg-btn[data-vista="sesion"] { display: none; }
+    .tabbar { display: none !important; }
+    .footer { padding: 4px 0; }
+  }
+  @media (min-width: 900px) and (max-height: 760px) {
+    .grid { grid-template-columns: repeat(3, 70px); gap: 7px; padding: 9px; }
+    .tile { width: 70px; height: 70px; }
+    .rbtn { width: 40px; height: 40px; }
+    .rbtn-play { width: 48px; height: 48px; }
+    .main-stage { gap: 8px; }
+  }
+
+  /* ---- Pantallas pequeñas (teléfono): barra de pestañas abajo ---- */
+  @media (max-width: 899px) {
+    body { padding-bottom: 76px; }
+    .tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+      background: rgba(15,23,42,0.96); border-top: 1px solid var(--border); }
+    .tabbar button { flex: 1; padding: 10px 4px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface);
+      color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .tabbar button:active { transform: scale(0.97); }
+    .seg-btn[data-vista="sesion"] { display: block; }
+  }
 </style>
 
 <script>
@@ -2139,10 +2225,6 @@
   const conIcono = (ico, alg) => ico.replace('class="ico"', 'class="ico ' + (alg === "A*" ? "" : "ida-ico") + '"');
 
   /* ---- Progreso y cancelación ---- */
-  window.addEventListener("progreso", ev => {
-    const st = document.getElementById("status");
-    if (st) st.textContent = "Calculando… " + fmt(ev.detail.nodos, 0) + " nodos explorados";
-  });
   const btnCancelar = document.getElementById("cancelarBtn");
   if (btnCancelar) btnCancelar.addEventListener("click", () => window.__solverCtl && window.__solverCtl.abort());
 
@@ -2170,10 +2252,11 @@
     cont.innerHTML = RESULTADOS.resumen.map(r => `
       <div class="met-row">
         ${conIcono(ICONO[icono], r.alg)}
-        <div class="res-barra"><div class="res-relleno ${clase(r.alg)}" style="width:${((r[campo] / maximo) * 100).toFixed(1)}%"></div></div>
+        <div class="res-barra"><div class="res-relleno ${clase(r.alg)}" data-target="${((r[campo] / maximo) * 100).toFixed(1)}" style="width:0%"></div></div>
         <span class="val">${fmt(r[campo], dec)} ${unidad}</span>
       </div>
       <p class="met-desc" style="margin:-4px 0 12px 26px">${NOMBRE[r.alg + "|" + r.heu]}</p>`).join("");
+    if (window.animarBarras) window.animarBarras(cont);
   }
   function instancias(nivel) {
     const filas = RESULTADOS.instancias.filter(i => !nivel || String(i.nivel) === nivel);
@@ -2223,7 +2306,7 @@
     const fila = (icono, valor, porcentaje, color) => `
       <div class="met-row">
         ${icono}
-        <div class="res-barra"><div class="res-relleno ${color}" style="width:${porcentaje.toFixed(1)}%"></div></div>
+        <div class="res-barra"><div class="res-relleno ${color}" data-target="${porcentaje.toFixed(1)}" style="width:0%"></div></div>
         <span class="val">${valor}</span>
       </div>`;
     document.getElementById("sesResumen").innerHTML = lista.map(g => `
@@ -2233,9 +2316,10 @@
         ${fila(conIcono(ICONO.tiempo, g.alg), fmt(g.tiempo, 4) + " s", (g.tiempo / mTiempo) * 100, clase(g.alg))}
         ${fila(conIcono(ICONO.memoria, g.alg), fmt(g.pico, 0) + " estados", (g.pico / mPico) * 100, clase(g.alg))}
       </div>`).join("");
+    if (window.animarBarras) window.animarBarras(document.getElementById("sesResumen"));
 
     document.getElementById("sesFilas").innerHTML = sesion.map((e, k) => `
-      <tr><td class="opc">${sesion.length - k}</td><td><span class="${clase(e.alg)}">${e.alg}</span> ${etiquetaHeu(e.heu)}</td>
+      <tr class="${k === sesion.length - 1 ? 'fila-nueva' : ''}"><td class="opc">${sesion.length - k}</td><td><span class="${clase(e.alg)}">${e.alg}</span> ${etiquetaHeu(e.heu)}</td>
       <td class="opc">${e.mov}</td><td>${fmt(e.nodos, 0)}</td><td>${fmt(e.pico, 0)}</td><td>${fmt(e.tiempo, 4)} s</td></tr>`).reverse().join("");
   }
   window.addEventListener("resuelto", ev => {
@@ -2294,6 +2378,96 @@
       document.getElementById("resNodos").textContent = "No se pudieron cargar los resultados del experimento.";
     });
 })();
+</script>
+
+<script>
+(function () {
+  const pantallaGrande = window.matchMedia("(min-width: 900px)");
+  const vivoCol = document.getElementById("vivoCol");
+  const drawerPanel = document.getElementById("drawerPanel");
+  const sesionView = document.getElementById("sesionView");
+  const toggleVivo = document.getElementById("toggleVivo");
+  const tabbar = document.querySelector(".tabbar");
+  const drawerBtn = document.getElementById("drawerBtn");
+  const segBtn = v => document.querySelector('#segControl .seg-btn[data-vista="' + v + '"]');
+
+  function colocarVista() {
+    if (pantallaGrande.matches) {
+      vivoCol.appendChild(sesionView);
+      sesionView.hidden = false;
+    } else {
+      drawerPanel.appendChild(sesionView);
+      sesionView.hidden = true;
+      document.body.classList.remove("vivo-on");
+      if (toggleVivo) { toggleVivo.setAttribute("aria-pressed", "false"); toggleVivo.textContent = "Mostrar en vivo"; }
+    }
+  }
+  pantallaGrande.addEventListener("change", colocarVista);
+  colocarVista();
+
+  if (toggleVivo) toggleVivo.addEventListener("click", () => {
+    const on = document.body.classList.toggle("vivo-on");
+    toggleVivo.setAttribute("aria-pressed", String(on));
+    toggleVivo.textContent = on ? "Ocultar en vivo" : "Mostrar en vivo";
+  });
+
+  document.getElementById("segControl").addEventListener("click", () => {
+    if (pantallaGrande.matches) sesionView.hidden = false;
+  });
+
+  tabbar.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    const v = b.dataset.tab;
+    if (drawerBtn) drawerBtn.click();
+    const s = segBtn(v);
+    if (s) s.click();
+  }));
+
+  /* Botón de reproducción: icono de reproducir o pausa según el texto que pone la página. */
+  const playBtn = document.getElementById("playBtn");
+  const sincronizarPlay = () => {
+    const pausando = playBtn.textContent.trim() === "Pausar";
+    playBtn.classList.toggle("playing", pausando);
+    playBtn.setAttribute("aria-label", pausando ? "Pausar" : "Reproducir");
+  };
+  new MutationObserver(sincronizarPlay).observe(playBtn, { childList: true, characterData: true, subtree: true });
+  sincronizarPlay();
+
+  /* Las barras de Experimento y de la sesión crecen al abrir cada vista. */
+  const animarVista = id => { const c = document.getElementById(id); if (c && window.animarBarras) window.animarBarras(c); };
+  const animarVistaActiva = v => {
+    if (v === "resultados") ["resNodos", "resTiempo", "resMemoria"].forEach(animarVista);
+    if (v === "sesion") animarVista("sesResumen");
+  };
+  document.getElementById("segControl").addEventListener("click", e => {
+    const b = e.target.closest(".seg-btn");
+    if (b) animarVistaActiva(b.dataset.vista);
+  });
+
+  /* Indicador de cálculo en la vista En vivo. */
+  const cancelar = document.getElementById("cancelarBtn");
+  const calc = document.getElementById("sesCalculando");
+  const sincronizarCalculo = () => { calc.hidden = cancelar.hidden; };
+  new MutationObserver(sincronizarCalculo).observe(cancelar, { attributes: true, attributeFilter: ["hidden"] });
+  sincronizarCalculo();
+})();
+
+/* Barras que crecen desde cero hasta su valor. */
+window.animarBarras = function (contenedor) {
+  if (!contenedor) return;
+  const barras = [...contenedor.querySelectorAll(".res-relleno[data-target]")];
+  barras.forEach(b => { b.style.width = "0%"; });
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    barras.forEach(b => { b.style.width = b.dataset.target + "%"; });
+  }));
+};
+
+/* Animación inicial, ya con la función definida. */
+requestAnimationFrame(() => {
+  ["resNodos", "resTiempo", "resMemoria", "sesResumen"].forEach(id => {
+    const c = document.getElementById(id);
+    if (c) window.animarBarras(c);
+  });
+});
 </script>
 </body>
 </html>

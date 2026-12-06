@@ -187,7 +187,15 @@
 
   <!-- Botones flotantes y panel lateral de combinaciones -->
   <button id="drawerBtn" class="drawer-btn anim-enter" title="Combinaciones por dificultad" aria-label="Abrir combinaciones por dificultad">☰</button>
-  <button id="infoBtn" class="info-btn anim-enter" title="Información de algoritmos" aria-label="Información de algoritmos">i</button>
+  <button type="button" id="themeBtn" class="theme-btn" aria-label="Cambiar tema claro u oscuro" aria-pressed="false">
+  <svg class="pista pista-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+  <svg class="pista pista-sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+  <span class="theme-knob">
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+  </span>
+</button>
+<button id="infoBtn" class="info-btn anim-enter" title="Información de algoritmos" aria-label="Información de algoritmos">i</button>
 
   <aside id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true">
     <nav id="drawerPanel" class="drawer-panel" aria-label="Niveles de dificultad">
@@ -205,6 +213,7 @@
     </div>
     <div id="drawerList" class="drawer-list"></div>
     <div id="resultadosView" class="res-view" hidden>
+      <h2 class="col-titulo">Experimento</h2>
       <p class="res-nota">Datos guardados del experimento: 15 instancias, 60 ejecuciones. Promedios por combinación.</p>
       <div class="res-card"><div class="met-head"><svg class="ico" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="8" r="2.6"/><circle cx="10" cy="18" r="2.6"/><path d="M8.2 7.2l7.6 0.8M7.4 8.4l1.9 7.4"/></svg><h3>Nodos expandidos</h3></div><p class="met-desc">Estados que la búsqueda revisa. Menos nodos significa que la heurística orientó mejor.</p><div id="resNodos"></div></div>
       <div class="res-card"><div class="met-head"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.6 1.8M9.5 2.5h5"/></svg><h3>Tiempo</h3></div><p class="met-desc">Segundos que tarda la búsqueda en encontrar la solución.</p><div id="resTiempo"></div></div>
@@ -218,9 +227,10 @@
       </div>
     </div>
     <div id="sesionView" class="res-view" hidden>
+      <h2 class="col-titulo">En vivo</h2>
       <div class="ses-acciones">
-        <button type="button" class="ses-btn" id="sesExportar">Exportar CSV</button>
-        <button type="button" class="ses-btn" id="sesLimpiar">Limpiar</button>
+        <button type="button" class="ses-btn ses-btn-primary" id="sesExportar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg>Exportar CSV</button>
+        <button type="button" class="ses-btn ses-btn-peligro" id="sesLimpiar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l.9 12.2h9.2L17.5 7"/></svg>Limpiar</button>
       </div>
       <div id="sesCalculando" class="ses-calc" hidden><span class="dot"></span>Calculando…</div>
       <p class="ses-aviso">Las ejecuciones se guardan en este navegador y siguen disponibles al recargar la página.</p>
@@ -246,6 +256,7 @@
   </header>
 
   <div class="app-row">
+<aside id="tablerosCol" class="tableros-col" aria-label="Tableros"><h2 class="col-titulo">Tableros</h2></aside>
 <main class="main-stage">
     <div id="grid" class="grid" aria-label="Tablero de 8-puzzle"></div>
     <div class="mando anim-enter">
@@ -265,10 +276,12 @@
     </div>
 
     <div class="controls-mezclar anim-enter">
-      <button id="shuffleBtn" class="secondary">Mezclar</button>
-      <button id="reiniciarBtn" class="secondary" disabled>Reiniciar</button>
-      <button type="button" id="toggleVivo" class="vivo-toggle" aria-pressed="false">Mostrar en vivo</button>
-      <span id="contadorMov" class="contador">Movimientos: 0</span>
+      <button id="shuffleBtn" class="secondary herr"><svg class="ico-herr" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.1" class="pt"/><circle cx="12" cy="12" r="1.1" class="pt"/><circle cx="15.5" cy="15.5" r="1.1" class="pt"/></svg><span>Mezclar</span></button>
+      <button id="reiniciarBtn" class="secondary herr" disabled><svg class="ico-herr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg><span>Reiniciar</span></button>
+      <button type="button" id="personalizarBtn" class="secondary herr" title="Personalizar tablero" aria-label="Personalizar tablero"><svg class="ico-herr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l4.1-1 9.6-9.6-3.1-3.1-9.6 9.6z"/><path d="M13.7 6.2l3.1 3.1"/></svg><span>Editar</span></button>
+      <button type="button" id="deshacerBtn" class="secondary herr" disabled><svg class="ico-herr" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 15.5L4.5 10.5l5-5"/><path d="M4.5 10.5h9.5a5.5 5.5 0 0 1 0 11h-3"/></svg><span>Deshacer</span></button>
+      <button type="button" id="pistaBtn" class="secondary herr"><svg class="ico-herr" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 18.5h5.6M10.2 21.3h3.6"/><path d="M12 3.2a6.1 6.1 0 0 0-3.7 10.9c.6.5 1 1.2 1 2v.4h5.4v-.4c0-.8.4-1.5 1-2A6.1 6.1 0 0 0 12 3.2z"/></svg><span>Pista</span></button>
+            <span id="contadorMov" class="contador">Movimientos: 0</span>
     </div>
 
     <div class="controls-resolver anim-enter">
@@ -292,19 +305,32 @@
 
   <!-- Modal explicativo y pie de pagina -->
   <div id="infoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal">
-      <h3 id="modalTitle">¿Cómo funcionan A* e IDA*?</h3>
-      <p>
-        Ambos utilizan la función <strong>f(n) = g(n) + h(n)</strong>, donde <em>g(n)</em> es el costo acumulado en pasos y <em>h(n)</em> estima lo que resta hasta la meta. Puedes elegir <em>h(n)</em> entre la <strong>distancia Manhattan</strong> (pasos horizontales y verticales que le faltan a cada ficha) y las <strong>fichas mal colocadas</strong> (cuántas fichas no están en su lugar).
-      </p>
-      <p>
-        <strong>A*:</strong> selecciona en cada paso el nodo con menor <em>f(n)</em> y registra estados visitados para evitar caminos peores; es rápido en tiempo, pero consume más memoria.
-      </p>
-      <p>
-        <strong>IDA*:</strong> realiza búsqueda en profundidad acotada por un umbral de <em>f(n)</em> que aumenta en cada iteración; usa muy poca memoria, aunque puede reevaluar nodos entre pasadas.
-      </p>
-      <div class="modal-footer">
-        <button id="closeModalBtn" class="secondary">Cerrar</button>
+    <div class="modal acerca">
+        <div class="acerca-cab">
+          <div class="acerca-logo" aria-hidden="true">8</div>
+          <div>
+            <h3 id="modalTitle">8PuzzleIA</h3>
+            <p class="acerca-sub">Demo de A* e IDA* para el 8-puzzle</p>
+          </div>
+        </div>
+        <p class="acerca-texto">Proyecto académico de Inteligencia Artificial. Compara dos algoritmos de búsqueda informada y muestra cada resolución paso a paso.</p>
+        <div class="acerca-grid">
+          <div class="acerca-card azul"><h4>A*</h4><p>Encuentra siempre la solución óptima. Es rápido, pero guarda más estados en memoria.</p></div>
+          <div class="acerca-card verde"><h4>IDA*</h4><p>Busca por niveles con un umbral. Usa muy poca memoria, aunque puede repetir trabajo.</p></div>
+        </div>
+        <h4 class="acerca-titulo">Heurísticas</h4>
+        <div class="acerca-chips">
+          <span class="chip"><b>Manhattan</b>pasos que le faltan a cada ficha</span>
+          <span class="chip"><b>Fichas mal colocadas</b>cuántas no están en su lugar</span>
+        </div>
+        <h4 class="acerca-titulo">Cómo jugar</h4>
+        <ol class="acerca-pasos">
+          <li>Toca una ficha junto al hueco para moverla.</li>
+          <li>Arma el tablero en orden y parpadeará en verde.</li>
+          <li>Con Personalizar, escribe tu propio tablero.</li>
+        </ol>
+        <p class="acerca-autor">Yosbiel Alejandro Díaz Cala · Ingeniería Informática, 3.er año</p>
+        <div class="modal-footer acerca-pie"><button id="closeModalBtn" class="secondary">Cerrar</button></div>
       </div>
     </div>
   </div>
@@ -486,6 +512,7 @@
       const actual = Array.isArray(steps[idx]) ? steps[idx] : META;
       if (!esAdyacenteAlVacio(actual, pos)) return;
       if (!tableroInicial) tableroInicial = [...actual];
+      historial.push([...actual]);
       const nuevo = [...actual];
       const vacio = nuevo.indexOf(0);
       [nuevo[vacio], nuevo[pos]] = [nuevo[pos], nuevo[vacio]];
@@ -499,24 +526,30 @@
         pulseText(dom.status, `¡Tablero armado en ${movimientosManuales} movimientos!`);
         actualizarContador(`¡Armado en ${movimientosManuales} movimientos!`);
         celebrarMeta();
+        guardarRecord();
       } else {
         pulseText(dom.status, "Ficha movida. Puedes resolver este tablero con A* o IDA*.");
       }
     }
 
     let tableroInicial = null;
+    let historial = [];
     let movimientosManuales = 0;
 
     function actualizarContador(texto) {
       const el = document.getElementById("contadorMov");
-      if (el) el.textContent = texto || `Movimientos: ${movimientosManuales}`;
+      const rec = tableroInicial ? localStorage.getItem("record-" + tableroInicial.join(",")) : null;
+      if (el) el.textContent = texto || (`Movimientos: ${movimientosManuales}` + (rec !== null ? ` · Récord: ${rec}` : ""));
       const btn = document.getElementById("reiniciarBtn");
       if (btn) btn.disabled = !tableroInicial;
+      const des = document.getElementById("deshacerBtn");
+      if (des) des.disabled = historial.length === 0;
     }
 
     function reiniciarContadorMezcla() {
       tableroInicial = null;
       movimientosManuales = 0;
+      historial = [];
       actualizarContador();
     }
 
@@ -526,9 +559,75 @@
       steps = [[...tableroInicial]];
       idx = 0;
       movimientosManuales = 0;
+      historial = [];
       renderBoard({ animateBoard: true });
       actualizarContador();
       pulseText(dom.status, "Tablero reiniciado al estado mezclado.");
+    }
+
+    function guardarRecord() {
+      if (!tableroInicial) return;
+      const clave = "record-" + tableroInicial.join(",");
+      const previo = localStorage.getItem(clave);
+      if (previo === null || movimientosManuales < Number(previo)) {
+        localStorage.setItem(clave, String(movimientosManuales));
+        pulseText(dom.status, `¡Nuevo récord para este tablero: ${movimientosManuales} movimientos!`);
+      }
+    }
+
+    function deshacer() {
+      if (solvingBusy || historial.length === 0) return;
+      stopPlay();
+      steps = [historial.pop()];
+      idx = 0;
+      movimientosManuales = Math.max(0, movimientosManuales - 1);
+      renderBoard({ animateBoard: true });
+      actualizarContador();
+      pulseText(dom.status, "Movimiento deshecho.");
+    }
+
+    async function mostrarPista() {
+      if (solvingBusy) return;
+      const actual = Array.isArray(steps[idx]) ? steps[idx] : META;
+      if (actual.every((v, i) => v === META[i])) { pulseText(dom.status, "Ese tablero ya está armado."); return; }
+      let datos;
+      try {
+        const r = await fetch("/api/resolver", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ estado: [...actual], algoritmo: "A*", heuristica: "manhattan" }),
+        });
+        datos = await r.json();
+        if (!r.ok || !datos.movimientos || datos.movimientos.length === 0) {
+          pulseText(dom.status, datos.error || "No hay pista disponible."); return;
+        }
+      } catch (e) {
+        pulseText(dom.status, "No se pudo pedir la pista a Python."); return;
+      }
+      const vacio = actual.indexOf(0);
+      const delta = { arriba: -3, abajo: 3, izquierda: -1, derecha: 1 }[datos.movimientos[0]];
+      const destino = vacio + delta;
+      document.querySelectorAll(".tile.pista-tile").forEach(x => x.classList.remove("pista-tile"));
+      const ficha = dom.grid.children[destino];
+      if (ficha) {
+        ficha.classList.add("pista-tile");
+        setTimeout(() => ficha.classList.remove("pista-tile"), 2400);
+      }
+      pulseText(dom.status, `Pista: mueve la ficha ${actual[destino]} al hueco.`);
+    }
+
+    function teclaFlecha(e) {
+      if (e.ctrlKey && (e.key === "z" || e.key === "Z")) { e.preventDefault(); deshacer(); return; }
+      const abierto = document.querySelector(".modal-backdrop.open, .drawer-backdrop.open");
+      if (abierto || solvingBusy) return;
+      const mueve = { ArrowUp: 3, ArrowDown: -3, ArrowLeft: 1, ArrowRight: -1 }[e.key];
+      if (mueve === undefined) return;
+      const actual = Array.isArray(steps[idx]) ? steps[idx] : META;
+      const vacio = actual.indexOf(0);
+      const destino = vacio + mueve;
+      if (destino < 0 || destino > 8) return;
+      if (Math.abs((destino % 3) - (vacio % 3)) > 1) return;
+      e.preventDefault();
+      moverFicha(destino);
     }
 
     function marcarError(tile) {
@@ -952,6 +1051,9 @@
       dom.shuffleBtn.addEventListener("click", shuffleBoard);
       dom.shuffleBtn.addEventListener("click", reiniciarContadorMezcla);
       document.getElementById("reiniciarBtn").addEventListener("click", reiniciarTablero);
+      document.getElementById("deshacerBtn").addEventListener("click", deshacer);
+      document.getElementById("pistaBtn").addEventListener("click", mostrarPista);
+      document.addEventListener("keydown", teclaFlecha);
       actualizarContador();
       dom.solveAStarBtn.addEventListener("click", () => runSolver("A*"));
       dom.solveIdaBtn.addEventListener("click", () => runSolver("IDA*"));
@@ -1244,7 +1346,7 @@
     .drawer-title {
       font-size: 1rem;
       font-weight: 700;
-      color: #f8fafc;
+      color: var(--t-main);
       letter-spacing: -0.01em;
     }
 
@@ -1262,7 +1364,7 @@
       font-size: 18px;
       line-height: 1;
       background: rgba(30, 45, 71, 0.8);
-      color: #e2e8f0;
+      color: var(--t-main);
       box-shadow: none;
       border: 1px solid rgba(148, 163, 184, 0.2);
     }
@@ -1374,7 +1476,7 @@
     .preset-name {
       font-size: 0.84rem;
       font-weight: 700;
-      color: #f8fafc;
+      color: var(--t-main);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1612,7 +1714,7 @@
       text-align: right;
       font-size: 12px;
       font-weight: 700;
-      color: #cbd5e1;
+      color: var(--t-sub);
       font-variant-numeric: tabular-nums;
       display: inline-block;
       transform-origin: right center;
@@ -1684,7 +1786,7 @@
       text-align: center;
       font-size: 13.5px;
       font-weight: 600;
-      color: #e2e8f0;
+      color: var(--t-main);
       font-variant-numeric: tabular-nums;
     }
 
@@ -1693,8 +1795,8 @@
       border-radius: 10px;
       font-size: 12.5px;
       font-weight: 600;
-      color: #cbd5e1;
-      background: rgba(22, 32, 51, 0.88);
+      color: var(--t-sub);
+      background: var(--panel);
       border: 1px solid var(--border);
       cursor: pointer;
       transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
@@ -1719,8 +1821,8 @@
       border-radius: 10px;
       font-size: 12.5px;
       font-weight: 600;
-      color: #cbd5e1;
-      background: rgba(22, 32, 51, 0.88);
+      color: var(--t-sub);
+      background: var(--panel);
       border: 1px solid var(--border);
     }
 
@@ -1734,7 +1836,7 @@
     }
 
     select.heuristic-select option {
-      background: #162033;
+      background: var(--surface);
       color: #fff;
     }
 
@@ -1796,7 +1898,7 @@
       margin: 0 0 9px;
       font-size: 0.9rem;
       line-height: 1.45;
-      color: #cbd5e1;
+      color: var(--t-sub);
     }
 
     .modal strong {
@@ -1839,7 +1941,7 @@
       font-weight: 700;
       line-height: 1;
       border-radius: 2px;
-      color: #e2e8f0;
+      color: var(--t-main);
       background: rgba(148, 163, 184, 0.14);
       font-variant-numeric: tabular-nums;
     }
@@ -2066,8 +2168,8 @@
   .met-head { display: flex; align-items: center; gap: 8px; margin: 0 0 2px; }
   .met-head h3 { margin: 0; font-size: 14px; }
   .met-desc { font-size: 11.5px; color: var(--muted); margin: 0 0 12px; line-height: 1.35; }
-  .ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: #93c5fd; }
-  .ico.ida-ico { color: #5eead4; }
+  .ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: var(--ac-azul); }
+  .ico.ida-ico { color: var(--ac-turq); }
   .met-sub { font-size: 12px; font-weight: 600; color: var(--text); margin: 0 0 6px; }
   .met-row { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 12px; }
   .met-row .res-barra { height: 9px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; }
@@ -2094,8 +2196,8 @@
   @media (max-width: 420px) { .opc { display: none; } }
   .ses-vacio { color: var(--muted); font-size: 13px; text-align: center; padding: 18px 8px; }
   .ses-aviso { color: var(--muted); font-size: 11.5px; margin: 0 0 10px; }
-  .etq-astar { color: #93c5fd; font-weight: 600; }
-  .etq-ida { color: #5eead4; font-weight: 600; }
+  .etq-astar { color: var(--ac-azul); font-weight: 600; }
+  .etq-ida { color: var(--ac-turq); font-weight: 600; }
   .controls-resolver > button.cancelar { border-color: var(--err-soft); }
 
   /* ---- Distribución de controles ---- */
@@ -2106,7 +2208,7 @@
   .controls-resolver > button.cancelar { grid-column: 1 / -1; }
   .htoggle {
     grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px;
-    border-radius: 14px; background: rgba(22, 32, 51, 0.88); border: 1px solid var(--border);
+    border-radius: 14px; background: var(--panel); border: 1px solid var(--border);
   }
   .htoggle-btn {
     padding: 9px 8px; border-radius: 10px; border: 1px solid transparent; background: transparent;
@@ -2135,6 +2237,14 @@
   .contador { width: 100%; text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); }
   #reiniciarBtn:disabled { opacity: 0.5; cursor: not-allowed; }
 
+  /* ---- Barras de desplazamiento con el estilo de la app ---- */
+  * { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; transition: background 0.2s; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--astar); background-clip: padding-box; }
+  ::-webkit-scrollbar-button { display: none; }
+
   /* ---- Diseño por pantallas ---- */
   .vivo-toggle { display: none; padding: 8px 12px; border-radius: 10px;
     border: 1px solid var(--border); background: var(--surface); color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
@@ -2143,7 +2253,7 @@
   .vivo-col { display: none; }
   .mando { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 440px; }
   .lcd { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; font-size: 15px; letter-spacing: 1px;
-    color: #86efac; background: #07130d; border: 1px solid #14532d; border-radius: 8px; padding: 5px 16px; min-width: 130px; text-align: center;
+    color: var(--ac-verde); background: #07130d; border: 1px solid #14532d; border-radius: 8px; padding: 5px 16px; min-width: 130px; text-align: center;
     box-shadow: inset 0 0 10px rgba(34,197,94,0.15); }
   .mando-botones { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 14px; width: 100%; }
   .mando-botones .rbtn { flex: 0 0 auto; margin: 0; padding: 0; min-width: 0; max-width: none; }
@@ -2164,17 +2274,17 @@
   .rbtn-play { --icono: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z'/%3E%3C/svg%3E"); }
   .rbtn-play.playing { --icono: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 5h4v14H6zM14 5h4v14h-4z'/%3E%3C/svg%3E"); }
   .res-relleno { transition: width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  .ses-calc { display: flex; align-items: center; gap: 8px; color: #5eead4; font-size: 13px; font-weight: 600; margin: 0 0 10px; }
+  .ses-calc { display: flex; align-items: center; gap: 8px; color: var(--ac-turq); font-size: 13px; font-weight: 600; margin: 0 0 10px; }
   .ses-calc .dot { width: 9px; height: 9px; border-radius: 50%; background: #14b8a6; animation: pulsoPunto 1s ease-in-out infinite; }
   @keyframes pulsoPunto { 0%,100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.1); } }
   .fila-nueva td { animation: resaltar 1.4s ease-out; }
   @keyframes resaltar { 0% { background: rgba(20,184,166,0.35); } 100% { background: transparent; } }
   .tabbar { display: none; }
+  .tableros-col { display: none; }
 
   /* ---- Pantallas grandes (PC): tablero y En vivo lado a lado ---- */
   @media (min-width: 900px) {
-    html, body { height: 100%; overflow: hidden; }
-    body { min-height: 0; height: 100vh; justify-content: flex-start; padding-bottom: 12px; box-sizing: border-box; }
+    body { min-height: 100vh; height: auto; justify-content: flex-start; }
     .header { margin-top: 12px; }
     .app-row { display: flex; align-items: center; justify-content: center; gap: 0; width: 100%; padding: 0 24px; box-sizing: border-box;
       min-height: 0; flex: 1; }
@@ -2183,11 +2293,26 @@
     .vivo-col { display: block; flex: 0 0 0; width: 0; overflow: hidden; min-height: 0; max-height: 100%;
       transition: flex-basis 0.45s ease, width 0.45s ease; }
     body.vivo-on .vivo-col { flex: 0 0 340px; width: 340px; }
-    .vivo-col > .res-view { width: 340px; max-height: 100%; overflow-y: auto; }
+    .vivo-col > .res-view { width: 340px; max-height: none; overflow: visible; }
+  .col-titulo { font-size: 13px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); margin: 4px 2px 12px; }
+  @media (min-width: 1100px) {
+    .app-row { max-width: 1200px; margin: 0 auto; gap: 24px; }
+    .tableros-col { display: flex; flex-direction: column; flex: 0 0 250px; width: 250px; align-self: flex-start; position: sticky; top: 16px;
+      max-height: calc(100vh - 32px); overflow-y: auto; padding: 4px 8px 8px 2px; }
+    .tableros-col .drawer-list { width: 100%; }
+    .seg-btn[data-vista="tableros"] { display: none; }
+    body.vivo-on .vivo-col { flex: 0 0 380px; width: 380px; }
+    .vivo-col { align-self: flex-start; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
+    .vivo-col > .res-view { width: 380px; }
+  }
+  @media (min-width: 1100px) and (min-height: 860px) {
+    .grid { grid-template-columns: repeat(3, 92px); gap: 10px; padding: 14px; }
+    .tile { width: 92px; height: 92px; }
+  }
     .vivo-toggle { display: inline-flex; }
     .seg-btn[data-vista="sesion"] { display: none; }
     .tabbar { display: none !important; }
-    .footer { padding: 4px 0; }
+    .footer { padding: 12px 0 4px; }
   }
   @media (min-width: 900px) and (max-height: 760px) {
     .grid { grid-template-columns: repeat(3, 70px); gap: 7px; padding: 9px; }
@@ -2207,6 +2332,263 @@
     .tabbar button:active { transform: scale(0.97); }
     .seg-btn[data-vista="sesion"] { display: block; }
   }
+
+  /* ===== v9 ===== */
+  .vivo-toggle { display: none !important; }
+  .tableros-col { max-height: none !important; overflow: visible !important; }
+  @media (min-width: 900px) { .vivo-col { display: none; } }
+  @media (min-width: 1200px) {
+    .app-row { gap: 24px; }
+    .vivo-col { display: block; visibility: visible !important; flex: 0 0 380px; width: 380px; align-self: flex-start; position: sticky; top: 16px;
+      max-height: none; overflow: visible; }
+    .vivo-col > .res-view { width: 380px; max-height: none; overflow: visible; }
+    .seg-btn[data-vista="sesion"] { display: none; }
+  }
+  .col-titulo { font-size: 12px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--muted); margin: 0 2px 10px; }
+
+  /* Botones de la app */
+  .controls-mezclar > button, .controls-resolver > button, #cancelarBtn {
+    height: 46px; border-radius: 14px; font-weight: 700; font-size: 14px; letter-spacing: 0.2px;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease; }
+  #shuffleBtn, #reiniciarBtn, #personalizarBtn {
+    background: linear-gradient(180deg, #2a3a57, #1e2d47); border: 1px solid var(--border); color: var(--text);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); }
+  #solveAStarBtn { background: linear-gradient(135deg, #60a5fa, #2563eb); color: #fff; border: none; box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35); }
+  #solveIdaBtn { background: linear-gradient(135deg, #2dd4bf, #0d9488); color: #04231d; border: none; box-shadow: 0 8px 18px rgba(13, 148, 136, 0.35); }
+  #cancelarBtn { background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(248, 113, 113, 0.5); color: var(--ac-rojo); }
+  .controls-mezclar > button:hover:not(:disabled), .controls-resolver > button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
+  .controls-mezclar > button:active:not(:disabled), .controls-resolver > button:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
+  .controls-mezclar > button:disabled { opacity: 0.45; }
+
+  /* Exportar y Limpiar */
+  .ses-btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 12px; font: inherit; font-size: 13px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); cursor: pointer; transition: transform 0.15s ease, border-color 0.2s, color 0.2s; }
+  .ses-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .ses-btn:hover { transform: translateY(-1px); }
+  .ses-btn-primary { background: linear-gradient(135deg, #60a5fa, #2563eb); border-color: transparent; color: #fff; box-shadow: 0 6px 14px rgba(37, 99, 235, 0.3); }
+  .ses-btn-peligro:hover { border-color: #f87171; color: var(--ac-rojo); }
+  .ses-acciones { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin: 0 0 14px; }
+
+  /* Botones de tema e información */
+  .theme-btn, .info-btn { position: fixed; top: 14px; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; z-index: 6; }
+  .theme-btn { right: 62px; border: 1px solid var(--border); background: var(--surface); color: #fbbf24; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25); }
+  .theme-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .theme-btn .moon { display: none; color: #818cf8; }
+  .theme-btn.girar svg { animation: girarTema 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @keyframes girarTema { from { transform: rotate(-200deg) scale(0.3); opacity: 0; } to { transform: none; opacity: 1; } }
+  .info-btn { right: 14px; border: none; background: linear-gradient(135deg, #60a5fa, #2563eb); color: #fff; font-weight: 800; font-size: 17px;
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.4); }
+  .info-btn:hover { filter: brightness(1.1); }
+
+  /* Tema claro */
+  :root[data-theme="light"] { color-scheme: light; --bg-top: #f8fafc; --bg-bottom: #e2e8f0; --surface: #ffffff; --surface-alt: #f1f5f9;
+    --border: #cbd5e1; --text: #0f172a; --muted: #475569; --astar: #2563eb; --ida: #0d9488; }
+  :root[data-theme="light"] .theme-btn .sun { display: none; }
+  :root[data-theme="light"] .theme-btn .moon { display: block; }
+  :root[data-theme="light"] .theme-btn { color: #6366f1; }
+  :root[data-theme="light"] .grid { background: rgba(255, 255, 255, 0.75); }
+  :root[data-theme="light"] .drawer-panel { background: linear-gradient(180deg, #ffffff, #f1f5f9); }
+  :root[data-theme="light"] .modal { background: #ffffff; }
+  :root[data-theme="light"] .tile.empty { background: rgba(203, 213, 225, 0.55); }
+  html { transition: background-color 0.4s ease; }
+
+  /* Tablero personalizado */
+  #customModal { display: none; }
+  #customModal.open { display: flex; }
+  .cust-modal { max-width: 360px; }
+  .cust-ayuda { color: var(--muted); font-size: 13px; margin: 0 0 12px; line-height: 1.4; }
+  .cust-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 auto 14px; width: 260px; }
+  .cust-celda { height: 76px; border-radius: 12px; border: 2px dashed var(--border); background: var(--surface-alt); color: var(--text);
+    font: inherit; font-size: 24px; font-weight: 800; cursor: pointer; transition: transform 0.15s, border-color 0.2s; }
+  .cust-celda.hueco { color: var(--muted); }
+  .cust-celda.sel { border-style: solid; border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.25); }
+  .cust-numeros { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; margin-bottom: 10px; }
+  .cust-num { height: 34px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
+  .cust-num:disabled { opacity: 0.3; cursor: not-allowed; }
+  .cust-aviso { min-height: 18px; font-size: 13px; color: var(--ac-rojo); margin: 0 0 10px; }
+  .cust-footer { gap: 8px; flex-wrap: wrap; }
+
+  /* ===== v10: tokens de texto y paneles ===== */
+  :root { --t-main: #f8fafc; --t-sub: #cbd5e1; --t-mute: #94a3b8; --panel: rgba(22, 32, 51, 0.88); }
+  :root[data-theme="light"] { --t-main: #0f172a; --t-sub: #334155; --t-mute: #475569; --panel: rgba(255, 255, 255, 0.92); }
+
+  /* ===== v10 ===== */
+  /* Interruptor de tema */
+  .theme-btn { position: fixed; top: 14px; right: 62px; width: 66px; height: 34px; border-radius: 999px; padding: 0; cursor: pointer; z-index: 6;
+    border: 1px solid var(--border); background: linear-gradient(90deg, #1e2d47, #0b1220); box-shadow: inset 0 2px 6px rgba(0,0,0,0.35);
+    transition: background 0.45s ease; }
+  .theme-btn[aria-pressed="true"] { background: linear-gradient(90deg, #bae6fd, #fde68a); border-color: #cbd5e1; }
+  .theme-knob { position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; transition: transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1); }
+  .theme-btn[aria-pressed="true"] .theme-knob { transform: translateX(32px); }
+  .theme-knob svg { position: absolute; width: 17px; height: 17px; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: opacity 0.3s, transform 0.5s; }
+  .theme-knob .moon { stroke: #6366f1; fill: #6366f1; opacity: 1; transform: rotate(0deg); }
+  .theme-knob .sun { stroke: #d97706; fill: none; opacity: 0; transform: rotate(-90deg) scale(0.6); }
+  .theme-btn[aria-pressed="true"] .theme-knob .moon { opacity: 0; transform: rotate(90deg) scale(0.6); }
+  .theme-btn[aria-pressed="true"] .theme-knob .sun { opacity: 1; transform: none; }
+  .theme-btn.girar .theme-knob svg { animation: none; }
+  .theme-btn.girar .theme-knob { animation: rebote 0.5s ease; }
+  @keyframes rebote { 0% { transform: translateX(var(--x, 0)) scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
+  :root[data-theme="light"] .theme-btn .sun, :root[data-theme="light"] .theme-btn .moon { display: revert; }
+
+  /* Pie de los diálogos */
+  .modal { max-height: calc(100dvh - 28px); overflow-y: auto; overscroll-behavior: contain; }
+  .modal-footer { display: flex !important; justify-content: flex-end; gap: 8px; margin: 18px 0 0 !important; padding: 0 !important; position: static !important; width: auto !important; }
+
+  /* Número de la lista personalizada: dos filas, siempre dentro del diálogo */
+  .cust-modal { max-width: min(92vw, 380px); width: 100%; }
+  .cust-numeros { grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; }
+  .cust-num { min-width: 0; }
+
+  /* Diálogo "Acerca de" */
+  .acerca { max-width: min(92vw, 420px); width: 100%; }
+  .acerca-cab { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+  .acerca-logo { width: 54px; height: 54px; border-radius: 16px; display: flex; align-items: center; justify-content: center; flex: none;
+    background: linear-gradient(135deg, #60a5fa, #2563eb); color: #fff; font-size: 26px; font-weight: 800; box-shadow: 0 10px 22px rgba(37,99,235,0.35); }
+  .acerca h3 { margin: 0; font-size: 20px; color: var(--t-main); }
+  .acerca-sub { margin: 2px 0 0; font-size: 13px; color: var(--t-mute); }
+  .acerca-texto { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: var(--t-sub); }
+  .acerca-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 4px; }
+  .acerca-card { border-radius: 14px; padding: 12px; border: 1px solid var(--border); background: var(--surface-alt); }
+  .acerca-card h4 { margin: 0 0 6px; font-size: 15px; font-weight: 800; }
+  .acerca-card p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--t-sub); }
+  .acerca-card.azul h4 { color: var(--ac-azul2); }
+  .acerca-card.verde h4 { color: var(--ac-turq2); }
+  .acerca-titulo { margin: 16px 0 8px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: var(--t-mute); }
+  .acerca-chips { display: flex; flex-direction: column; gap: 8px; }
+  .chip { display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border-radius: 12px; font-size: 12.5px; color: var(--t-sub);
+    background: var(--surface-alt); border: 1px solid var(--border); }
+  .chip b { color: var(--t-main); font-size: 13.5px; }
+  .acerca-pasos { list-style: none; margin: 0; padding: 0; counter-reset: paso; display: flex; flex-direction: column; gap: 8px; }
+  .acerca-pasos li { counter-increment: paso; position: relative; padding: 9px 12px 9px 46px; border-radius: 12px; font-size: 13px; color: var(--t-sub);
+    background: var(--surface-alt); border: 1px solid var(--border); }
+  .acerca-pasos li::before { content: counter(paso); position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #60a5fa, #2563eb); }
+  .acerca-autor { margin: 16px 0 0; font-size: 12px; color: var(--t-mute); text-align: center; }
+  .acerca-pie { justify-content: center !important; }
+
+  /* Tema claro: superficies y textos coherentes */
+  :root[data-theme="light"] .drawer-btn { background: var(--surface); color: var(--t-main); border: 1px solid var(--border); }
+  :root[data-theme="light"] .htoggle { background: var(--panel); }
+  :root[data-theme="light"] .htoggle-btn { color: var(--t-sub); }
+  :root[data-theme="light"] .htoggle-btn[aria-pressed="true"] { color: var(--t-main); }
+  :root[data-theme="light"] .lcd { background: #ecfdf5; color: #065f46; border-color: #6ee7b7; box-shadow: none; }
+  :root[data-theme="light"] .modal, :root[data-theme="light"] .drawer-panel { color: var(--t-main); }
+  :root[data-theme="light"] .info-btn { box-shadow: 0 8px 18px rgba(37,99,235,0.3); }
+
+  /* Tableros de ejemplo en tema claro */
+  :root[data-theme="light"] .preset-item { background: var(--surface) !important; border-color: var(--border) !important; box-shadow: 0 1px 2px rgba(15,23,42,0.06); }
+  :root[data-theme="light"] .mini-board { background: #e2e8f0 !important; border-color: #cbd5e1 !important; }
+  :root[data-theme="light"] .mini-cell { color: var(--t-main); }
+  :root[data-theme="light"] .mini-cell.empty { background: transparent; }
+
+  /* ===== v11: acentos con versión para tema claro ===== */
+  :root { --ac-azul: #93c5fd; --ac-turq: #5eead4; --ac-verde: #86efac; --ac-rojo: #fca5a5; --ac-ambar: #fde68a;
+    --ac-menta: #34d399; --ac-azul2: #60a5fa; --ac-turq2: #2dd4bf; }
+  :root[data-theme="light"] { --ac-azul: #1d4ed8; --ac-turq: #0f766e; --ac-verde: #15803d; --ac-rojo: #b91c1c; --ac-ambar: #92400e;
+    --ac-menta: #047857; --ac-azul2: #1d4ed8; --ac-turq2: #0f766e; }
+
+  /* ===== v11: tema y diálogo de información ===== */
+  .pista { position: absolute; top: 50%; width: 14px; height: 14px; transform: translateY(-50%); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.9; transition: opacity 0.3s; }
+  .pista-luna { left: 9px; stroke: #818cf8; fill: #818cf8; }
+  .pista-sol { right: 9px; stroke: #f59e0b; }
+  .theme-btn[aria-pressed="true"] .pista-luna { opacity: 1; }
+  .theme-btn[aria-pressed="false"] .pista-sol { opacity: 1; }
+  .theme-btn.girar .theme-knob svg { animation: giroIcono 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @keyframes giroIcono { from { transform: rotate(-180deg) scale(0.2); opacity: 0; } to { transform: none; opacity: 1; } }
+  .theme-btn.girar { animation: brillo 0.6s ease; }
+  @keyframes brillo { 0% { box-shadow: 0 0 0 0 rgba(251,191,36,0.6); } 100% { box-shadow: 0 0 0 12px rgba(251,191,36,0); } }
+
+  .acerca > * { animation: subir 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .acerca > :nth-child(2) { animation-delay: 0.05s; }
+  .acerca > :nth-child(3) { animation-delay: 0.1s; }
+  .acerca > :nth-child(4) { animation-delay: 0.15s; }
+  .acerca > :nth-child(5) { animation-delay: 0.2s; }
+  .acerca > :nth-child(6) { animation-delay: 0.25s; }
+  .acerca > :nth-child(7) { animation-delay: 0.3s; }
+  .acerca > :nth-child(8) { animation-delay: 0.35s; }
+  .acerca > :nth-child(9) { animation-delay: 0.4s; }
+  @keyframes subir { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .acerca-logo { animation: flotar 3.2s ease-in-out infinite; }
+  @keyframes flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  .acerca-card, .chip, .acerca-pasos li { transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
+  .acerca-card:hover, .chip:hover, .acerca-pasos li:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,0.18); }
+  .acerca-card.azul { border-left: 3px solid var(--ac-azul); }
+  .acerca-card.verde { border-left: 3px solid var(--ac-turq); }
+  .acerca-autor { padding-top: 12px; border-top: 1px solid var(--border); }
+  .acerca-pie { margin-top: 16px !important; position: sticky !important; bottom: -14px; background: inherit; padding: 12px 0 2px !important; z-index: 2; }
+  @media (max-width: 420px) { .acerca-grid { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .acerca > *, .acerca-logo, .theme-btn.girar { animation: none !important; } }
+
+  /* ===== v12: interruptor de tema corregido ===== */
+  .theme-btn { isolation: isolate; overflow: hidden; background: linear-gradient(90deg, #1e2d47, #0b1220) !important; }
+  .theme-btn::before { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; opacity: 0;
+    background: linear-gradient(90deg, #bae6fd, #fde68a); transition: opacity 0.45s ease; }
+  .theme-btn[aria-pressed="true"]::before { opacity: 1; }
+  .theme-btn[aria-pressed="true"] { background: linear-gradient(90deg, #1e2d47, #0b1220) !important; border-color: var(--border) !important; }
+  .theme-knob, .theme-knob svg { display: flex !important; }
+  .theme-knob svg { display: block !important; }
+  .theme-knob .moon { display: block !important; }
+  .theme-knob .sun { display: block !important; }
+  .theme-btn.girar .theme-knob { animation: none !important; }
+  .theme-btn .moon:not(.pista) { display: block !important; }
+  .theme-knob svg.moon, .theme-knob svg.sun { position: absolute; }
+  .theme-btn[aria-pressed="false"] .theme-knob .sun { opacity: 0 !important; }
+  .theme-btn[aria-pressed="true"] .theme-knob .moon { opacity: 0 !important; }
+
+  /* ===== v12: textos y botones en tema claro ===== */
+  :root[data-theme="light"] #shuffleBtn, :root[data-theme="light"] #reiniciarBtn, :root[data-theme="light"] #personalizarBtn {
+    background: linear-gradient(180deg, #ffffff, #eef2f7) !important; border: 1px solid var(--border) !important;
+    color: var(--t-main) !important; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important; }
+  :root[data-theme="light"] h2 { background: linear-gradient(90deg, #1e3a8a, #0f766e) !important; -webkit-background-clip: text !important; background-clip: text !important; }
+  :root[data-theme="light"] .drawer-group.tier-easy { --lvl-accent: #047857; }
+  :root[data-theme="light"] .drawer-group.tier-medium { --lvl-accent: #0369a1; }
+  :root[data-theme="light"] .drawer-group.tier-hard { --lvl-accent: #b45309; }
+  :root[data-theme="light"] .drawer-group.tier-extreme { --lvl-accent: #be123c; }
+  :root[data-theme="light"] .tier-range { color: var(--t-mute); }
+  :root[data-theme="light"] .progress-pct { color: var(--t-main); }
+  :root[data-theme="light"] #progressPct { color: var(--t-main) !important; }
+  /* ===== v13: sin animación en los iconos del riel; X del panel en tema claro ===== */
+  .theme-btn.girar svg, .theme-btn .pista { animation: none !important; }
+  .theme-btn .pista { transform: translateY(-50%) !important; }
+  :root[data-theme="light"] .drawer-close { background: var(--surface) !important; border: 1px solid var(--border) !important; color: var(--t-main) !important; box-shadow: 0 2px 8px rgba(15,23,42,0.08) !important; }
+  :root[data-theme="light"] .drawer-close:hover { background: var(--surface-alt) !important; }
+  /* ===== v14 ===== */
+  #deshacerBtn, #pistaBtn { background: linear-gradient(180deg, #2a3a57, #1e2d47); border: 1px solid var(--border); color: var(--text); box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+  #pistaBtn { color: #fbbf24; }
+  #deshacerBtn:disabled { opacity: 0.45; }
+  :root[data-theme="light"] #deshacerBtn, :root[data-theme="light"] #pistaBtn { background: linear-gradient(180deg, #ffffff, #eef2f7) !important; color: var(--t-main) !important; border: 1px solid var(--border) !important; box-shadow: 0 4px 12px rgba(15,23,42,0.08) !important; }
+  :root[data-theme="light"] #pistaBtn { color: #b45309 !important; }
+  .tile.pista-tile { animation: pistaPulso 0.8s ease-in-out infinite; outline: 3px solid #fbbf24; outline-offset: 2px; z-index: 5; }
+  @keyframes pistaPulso { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  /* ===== v15: botones de acción con el mismo tamaño y sin desbordes ===== */
+  .controls-mezclar { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 9px; width: 100%; }
+  .controls-mezclar > .contador { grid-column: 1 / -1; }
+  .controls-mezclar > button, .controls-resolver > button, #cancelarBtn {
+    min-width: 0; width: 100%; height: 46px; padding: 0 12px; font-size: 13.5px; line-height: 1.1;
+    white-space: nowrap; overflow: visible; text-overflow: clip; }
+  .controls-resolver { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .controls-resolver > .htoggle { grid-column: 1 / -1; }
+  #cancelarBtn { grid-column: 1 / -1; }
+  /* ===== v16: acciones en una fila de iconos ===== */
+  .controls-mezclar { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; width: 100%; }
+  .controls-mezclar > .contador { grid-column: 1 / -1; margin-top: -2px; }
+  .controls-mezclar > button.herr {
+    height: 60px; padding: 6px 2px 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    font-size: 11px; font-weight: 700; line-height: 1.05; white-space: normal; hyphens: auto; text-align: center; border-radius: 14px; }
+  .ico-herr { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .ico-herr .pt { fill: currentColor; stroke: none; }
+  .controls-mezclar > button.herr span { display: block; }
+  .controls-mezclar > button.herr:disabled { opacity: 0.4; }
+  #pistaBtn .ico-herr { color: #fbbf24; }
+  :root[data-theme="light"] #pistaBtn .ico-herr { color: #b45309; }
+  .controls-mezclar > button.herr:hover:not(:disabled) .ico-herr { transform: translateY(-1px); }
+  .ico-herr { transition: transform 0.2s ease; }
+  /* ===== v17: contenido alineado arriba, sin centrarse en pantallas altas ===== */
+  body { justify-content: flex-start !important; }
+  .footer { margin-top: auto; }
+  .app-row { align-items: flex-start !important; flex: 0 0 auto !important; }
+  .tableros-col, .vivo-col { align-self: flex-start !important; }
 </style>
 
 <script>
@@ -2386,13 +2768,30 @@
   const vivoCol = document.getElementById("vivoCol");
   const drawerPanel = document.getElementById("drawerPanel");
   const sesionView = document.getElementById("sesionView");
-  const toggleVivo = document.getElementById("toggleVivo");
+  const toggleVivo = null;
   const tabbar = document.querySelector(".tabbar");
   const drawerBtn = document.getElementById("drawerBtn");
   const segBtn = v => document.querySelector('#segControl .seg-btn[data-vista="' + v + '"]');
 
+  const pantallaAncha = window.matchMedia("(min-width: 1100px)");
+  const listaTableros = document.getElementById("drawerList");
+  const tablerosCol = document.getElementById("tablerosCol");
+  const resultadosView = document.getElementById("resultadosView");
+  function colocarTableros() {
+    if (pantallaAncha.matches) {
+      tablerosCol.appendChild(listaTableros);
+      listaTableros.hidden = false;
+    } else {
+      drawerPanel.insertBefore(listaTableros, resultadosView);
+    }
+  }
+  pantallaAncha.addEventListener("change", colocarTableros);
+  colocarTableros();
+
+  const pantallaMuyAncha = window.matchMedia("(min-width: 1200px)");
+  pantallaMuyAncha.addEventListener("change", colocarVista);
   function colocarVista() {
-    if (pantallaGrande.matches) {
+    if (pantallaMuyAncha.matches) {
       vivoCol.appendChild(sesionView);
       sesionView.hidden = false;
     } else {
@@ -2412,7 +2811,8 @@
   });
 
   document.getElementById("segControl").addEventListener("click", () => {
-    if (pantallaGrande.matches) sesionView.hidden = false;
+    if (pantallaMuyAncha.matches) sesionView.hidden = false;
+    if (pantallaAncha.matches) listaTableros.hidden = false;
   });
 
   tabbar.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
@@ -2468,6 +2868,103 @@ requestAnimationFrame(() => {
     if (c) window.animarBarras(c);
   });
 });
+</script>
+<div id="customModal" class="modal-backdrop cust-backdrop" role="dialog" aria-modal="true" aria-labelledby="customTitulo">
+  <div class="modal cust-modal">
+    <h3 id="customTitulo">Tablero personalizado</h3>
+    <p class="cust-ayuda">Toca una casilla y elige su número. El 0 es el hueco. Cada número se usa una sola vez.</p>
+    <div id="custGrid" class="cust-grid"></div>
+    <div id="custNumeros" class="cust-numeros"></div>
+    <p id="custAviso" class="cust-aviso" aria-live="polite"></p>
+    <div class="modal-footer cust-footer">
+      <button type="button" id="custLimpiar" class="secondary">Limpiar</button>
+      <button type="button" id="custCancelar" class="secondary">Cancelar</button>
+      <button type="button" id="custAceptar">Usar este tablero</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  /* Abrir el panel muestra el Experimento primero. */
+  const drawerBtn = document.getElementById("drawerBtn");
+  drawerBtn.addEventListener("click", () => {
+    const s = document.querySelector('#segControl .seg-btn[data-vista="resultados"]');
+    if (s) s.click();
+  });
+
+  /* Tema claro / oscuro, recordado en este navegador. */
+  const raiz = document.documentElement;
+  const tema = document.getElementById("themeBtn");
+  if (localStorage.getItem("tema") === "light") raiz.setAttribute("data-theme", "light");
+  tema.setAttribute("aria-pressed", String(raiz.getAttribute("data-theme") === "light"));
+  tema.addEventListener("click", () => {
+    const claro = raiz.getAttribute("data-theme") !== "light";
+    raiz.setAttribute("data-theme", claro ? "light" : "dark");
+    localStorage.setItem("tema", claro ? "light" : "dark");
+    tema.setAttribute("aria-pressed", String(claro));
+    tema.classList.remove("girar"); void tema.offsetWidth; tema.classList.add("girar");
+  });
+
+  /* Tablero personalizado. */
+  const modal = document.getElementById("customModal");
+  const grid = document.getElementById("custGrid");
+  const nums = document.getElementById("custNumeros");
+  const aviso = document.getElementById("custAviso");
+  let tab = Array(9).fill(null);
+  let sel = 0;
+
+  function pintar() {
+    grid.innerHTML = "";
+    tab.forEach((v, i) => {
+      const c = document.createElement("button");
+      c.type = "button";
+      c.className = "cust-celda" + (i === sel ? " sel" : "") + (v === 0 ? " hueco" : "");
+      c.textContent = v === null ? "" : v;
+      c.setAttribute("aria-label", "Casilla " + (i + 1) + (v === null ? ", vacía" : ", número " + v));
+      c.addEventListener("click", () => { sel = i; pintar(); });
+      grid.appendChild(c);
+    });
+    nums.innerHTML = "";
+    for (let n = 0; n <= 8; n++) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "cust-num";
+      b.textContent = n;
+      b.disabled = tab.includes(n) && tab[sel] !== n;
+      b.addEventListener("click", () => {
+        tab[sel] = n;
+        if (sel < 8) sel++;
+        aviso.textContent = "";
+        pintar();
+      });
+      nums.appendChild(b);
+    }
+  }
+  function abrir() {
+    tab = Array(9).fill(null); sel = 0; aviso.textContent = "";
+    modal.classList.add("open");
+    pintar();
+  }
+  function cerrar() { modal.classList.remove("open"); }
+
+  document.getElementById("personalizarBtn").addEventListener("click", abrir);
+  document.getElementById("custCancelar").addEventListener("click", cerrar);
+  document.getElementById("custLimpiar").addEventListener("click", () => { tab = Array(9).fill(null); sel = 0; aviso.textContent = ""; pintar(); });
+  modal.addEventListener("click", e => { if (e.target === modal) cerrar(); });
+  document.getElementById("custAceptar").addEventListener("click", () => {
+    if (tab.some(v => v === null)) { aviso.textContent = "Completa las nueve casillas."; return; }
+    if (!esResolubleTablero(tab)) { aviso.textContent = "Ese tablero no tiene solución. Cambia dos fichas de lugar."; return; }
+    stopPlay();
+    tableroInicial = [...tab];
+    movimientosManuales = 0;
+    steps = [[...tab]];
+    idx = 0;
+    renderBoard({ animateBoard: true });
+    actualizarContador();
+    pulseText(dom.status, "Tablero personalizado listo. Puedes resolverlo con A* o IDA*.");
+    cerrar();
+  });
+})();
 </script>
 </body>
 </html>

@@ -72,15 +72,27 @@ El cálculo ocurre en la PC, dentro del servidor de Python. Si cancelas, la inte
 
 ## Aplicación web
 
-Puedes mezclar el tablero y armarlo tocando las fichas que están junto al hueco. Si una ficha no puede moverse, se marca en rojo. Al armar el tablero en su orden, las fichas parpadean en verde y el contador muestra los movimientos que usaste. **Reiniciar** vuelve al tablero mezclado. También puedes resolverlo con A\* o IDA\*. Los botones **Manhattan** y **Fichas mal colocadas** eligen la heurística, y **Cancelar cálculo** detiene la espera mientras se resuelve.
+Puedes mezclar el tablero, armarlo tocando las fichas que están junto al hueco, o crear tu propio tablero con **Editar**. Si una ficha no puede moverse, se marca en rojo. Al armar el tablero en su orden, las fichas parpadean en verde.
 
-En una PC, el botón **Mostrar en vivo** (junto a Mezclar y Reiniciar) abre el panel de estadísticas a la derecha del tablero, sin tapar nada. En el teléfono, la barra de abajo permite cambiar entre las vistas.
+Las acciones principales están debajo del tablero:
 
-El panel ☰ tiene tres vistas:
+- **Mezclar** crea un tablero aleatorio.
+- **Reiniciar** vuelve al tablero mezclado.
+- **Editar** abre un tablero vacío para escribir tu propio tablero. Si no tiene solución, avisa antes de resolverlo.
+- **Deshacer** retrocede el último movimiento manual (también con Ctrl+Z).
+- **Pista** resalta la ficha que conviene mover según la solución óptima.
+
+Con las flechas del teclado deslizas la ficha que está junto al hueco en esa dirección. Cuando armas un tablero, se guarda el menor número de movimientos que lo resolvió, como récord en este navegador.
+
+Para resolver, los botones **Manhattan** y **Fichas mal colocadas** eligen la heurística. **Cancelar cálculo** detiene la espera mientras se resuelve, aunque el servidor de Python termina la búsqueda que ya empezó.
+
+El panel ☰ abre primero los datos del experimento y tiene tres vistas:
 
 - **Tableros:** ejemplos por nivel de dificultad. Cada nivel usa tableros cuya solución óptima tiene el número de movimientos indicado.
 - **Experimento:** los datos guardados de las 15 instancias y las 60 ejecuciones.
 - **En vivo:** las ejecuciones de la sesión, con promedios por combinación. Se conservan al recargar la página, en este mismo navegador, y puedes exportarlas a CSV.
+
+En una PC, la columna En vivo está siempre a la derecha del tablero, desde 1200 px de ancho. En el teléfono, la barra de abajo permite cambiar entre las vistas. El botón de la luna y el sol cambia entre tema oscuro y claro, y el de la "i" explica los algoritmos.
 
 La memoria en vivo es el número de estados guardados en el momento de mayor consumo. Es un conteo, no bytes, así que no se compara directamente con los KiB del experimento.
 
